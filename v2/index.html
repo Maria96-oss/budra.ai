@@ -382,6 +382,7 @@ footer{background:var(--ink);color:var(--bg);padding:clamp(40px,5vw,72px) var(--
     width:100%;height:auto;aspect-ratio:auto;margin-top:-7vw}
   #hero-cat .cat-live{position:absolute;inset:0}
   .hero-facts{grid-column:1;grid-row:3;max-width:none;padding-top:14px}
+
   .hero .lead{max-width:22ch}
   .chips{flex-wrap:wrap;gap:8px 6px;margin-top:16px}
   .chip{height:clamp(34px,9.6vw,44px);padding:0 clamp(10px,2.8vw,18px);font-size:clamp(.8125rem,3.7vw,1.0625rem)}
@@ -390,6 +391,19 @@ footer{background:var(--ink);color:var(--bg);padding:clamp(40px,5vw,72px) var(--
   .pill{height:54px;padding:0 16px 0 20px}
   /* больше воздуха между кнопками первого экрана и началом сцены 2 */
   .scene2{padding-top:clamp(96px,28vw,160px)}
+}
+/* телефон: кот без прозрачности (H.264 на цвете фона страницы), под буквами, а не поверх них;
+   края кадра растушёваны маской, чтобы рамки не было видно даже при сдвиге цвета после сжатия */
+@media (max-width:768px){
+  #hero-cat{margin-top:clamp(6px,2vw,12px)}
+  /* коробка видео ровно по пропорциям ролика (594x770), иначе маска растушёвывает пустые поля коробки, а не края кадра */
+  /* по центру экрана стоит ТЕЛО кота, а не рамка: справа в рамке запас под хвост.
+     Средняя линия головы и корпуса на первом кадре: x=208 из 594, центр рамки 297, сдвиг 15% ширины видео */
+  #hero-cat .cat-live{inset:0 auto auto 50%;translate:-50% 0;transform:translateX(15%);width:auto;height:100%;max-width:100%;aspect-ratio:594 / 770;
+    -webkit-mask-image:linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 7%,#000 93%,transparent 100%);
+    -webkit-mask-composite:source-in;
+    mask-image:linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 7%,#000 93%,transparent 100%);
+    mask-composite:intersect}
 }
 @media (max-width:900px){
   /* телефон: карточки одной высоты, без ступенек, иначе под лентой остаётся пустота от самой высокой */
@@ -435,10 +449,11 @@ footer{background:var(--ink);color:var(--bg);padding:clamp(40px,5vw,72px) var(--
     <!-- живой кот: видео с прозрачным фоном. Chrome, Firefox: WebM VP9 с альфой; Safari и iPhone: HEVC с альфой (.mov).
          Нужный источник выбирает скрипт, без скрипта и при «уменьшить движение» виден постер (первый кадр того же видео). -->
     <div id="hero-cat" role="img" aria-label="Кот Стю, герой мультиков студии">
-      <video class="cat-live" width="514" height="690" poster="../img/cat-live-poster.webp"
+      <video class="cat-live" width="514" height="690" poster="../img/cat-live-poster.webp" data-phone-poster="../img/cat-live-phone-poster.jpg"
              muted loop playsinline disablepictureinpicture preload="none" aria-hidden="true">
         <source src="../video/cat-live.mov" type='video/mp4; codecs="hvc1"' data-alpha="hevc">
         <source src="../video/cat-live.webm" type="video/webm" data-alpha="vp9">
+        <source src="../video/cat-live-phone.mp4" type="video/mp4" data-alpha="phone">
       </video>
     </div>
 
@@ -668,17 +683,22 @@ footer{background:var(--ink);color:var(--bg);padding:clamp(40px,5vw,72px) var(--
       (function raf(t){ lenis.raf(t); requestAnimationFrame(raf); })(0);
     }
   }
-  /* Живой кот. VP9 с альфой Safari показывает с чёрным фоном, а HEVC с альфой понимают только Safari и iPhone
-     (на iPhone так работают все браузеры). Поэтому оставляем один источник: Apple → .mov, остальные → .webm.
-     Играет только пока первый экран виден; при «уменьшить движение» видео не грузится, стоит постер. */
+  /* Живой кот. Оставляем один источник:
+     телефон (до 768px) → H.264 на цвете фона страницы, без прозрачности (на iPhone HEVC с альфой ненадёжен);
+     Safari на компьютере и iPad → HEVC с альфой (.mov); остальные браузеры → WebM VP9 с альфой.
+     Играет только пока первый экран виден; если автозапуск не разрешён (энергосбережение) или включено
+     «уменьшить движение», остаётся постер. */
   var catVideo = document.querySelector('#hero-cat .cat-live');
   if (catVideo && !reduced){
     var ua = navigator.userAgent;
     var apple = /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ||
                 (/Safari\//.test(ua) && !/Chrome|Chromium|CriOS|FxiOS|EdgiOS|Edg\/|OPR\/|Android/.test(ua));
+    var phone = window.matchMedia('(max-width:768px)').matches;
+    var keep = phone ? 'phone' : (apple ? 'hevc' : 'vp9');
     catVideo.querySelectorAll('source').forEach(function(src){
-      if ((src.dataset.alpha === 'hevc') !== apple) src.remove();
+      if (src.dataset.alpha !== keep) src.remove();
     });
+    if (phone && catVideo.dataset.phonePoster) catVideo.poster = catVideo.dataset.phonePoster;
     // autoplay ставим только здесь, после выбора источника: иначе браузер успел бы начать грузить чужой формат
     catVideo.preload = 'auto';
     catVideo.autoplay = true;
