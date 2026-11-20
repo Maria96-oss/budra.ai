@@ -2,914 +2,947 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>budra.ai — сайты для селлеров и малого бизнеса</title>
-<meta name="description" content="Сайты для тех, кто устал отдавать комиссию маркетплейсу. Свой сайт с приёмом оплаты от 15 000 ₽, срок 3-5 дней.">
-<link rel="icon" href="img/logo.png">
-<meta property="og:title" content="budra.ai — свой сайт вместо чужой полки">
-<meta property="og:description" content="Сайты для селлеров и малого бизнеса. От 15 000 ₽, срок 3-5 дней.">
-<meta property="og:image" content="img/case-budra.jpg">
-<link rel="stylesheet" href="fonts/fonts.css">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>budra.ai: сайты и 3D-мультики для малого бизнеса</title>
+<meta name="description" content="Мария Будревич делает сайты и 3D-мультики для малого бизнеса. Сайт за 3–5 дней, от 15 000 ₽.">
+<link rel="icon" href="img/logo-dark.png">
+<meta property="og:title" content="budra.ai: сайты и 3D-мультики для малого бизнеса">
+<meta property="og:description" content="Сайт за 3–5 дней, от 15 000 ₽. 3D-мультики для рекламы и соцсетей.">
+<meta property="og:image" content="img/case-karkas.jpg">
+<meta name="theme-color" content="#F5F2EE">
+<link rel="preload" href="fonts/inter-tight-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/portfolio.css">
 <style>
+/* =====================================================================
+   budra.ai v2. Каркас (шаг 2): палитра, шрифты, разметка секций.
+   Все ресурсы локальные: fonts/, img/, vendor/. Никаких внешних сервисов.
+   ===================================================================== */
 :root{
-  --bg:#26262D;
-  --bg-2:#1F1F26;
-  --glass:rgba(255,255,255,.055);
-  --glass-2:rgba(255,255,255,.085);
-  --line:rgba(255,255,255,.13);
-  --line-2:rgba(255,255,255,.22);
-  --text:#EFEFF3;
-  --muted:#C6C6D1;
-  --pink:#FF4FA8;
-  --pink-2:#FF8ECB;
-  --violet:#8B6BFF;
-  --display:'Oswald','Arial Narrow',Impact,sans-serif;
-  --script:'Yellowtail','Brush Script MT',cursive;
-  --sans:'Manrope','Helvetica Neue',Arial,sans-serif;
+  /* палитра */
+  --bg:#F5F2EE;        /* молочный фон */
+  --surface:#EAE5DE;   /* поле на тон темнее, вместо линий и теней */
+  --surface-2:#E2DCD3; /* кнопки-пилюли на молочном фоне */
+  --ink:#111111;       /* чёрный текст */
+  --muted:#5A554E;     /* второстепенный текст */
+  --pink:#FF4FA8;      /* розовый акцент из старого сайта */
+  --on-pink:#111111;   /* текст на розовом */
+
+  /* шрифты */
+  --display:'Inter Tight','Onest','Helvetica Neue',Arial,sans-serif;
+  --text:'Onest','Helvetica Neue',Arial,sans-serif;
+
+  /* пять размеров на всю страницу */
+  --step-small:clamp(.875rem,.85rem + .1vw,.9375rem);
+  --step-body:clamp(1.0625rem,1rem + .25vw,1.1875rem);
+  --step-lead:clamp(1.375rem,1rem + 1.3vw,2.125rem);
+  --step-head:clamp(2.25rem,1.2rem + 4.6vw,5.5rem);
+  /* гигантская надпись: 8 знаков «budra.ai» ровно от поля до поля */
+  --step-giant:clamp(4rem,calc((100vw - 2 * var(--m)) / 3.575),60rem);
+
+  --m:clamp(16px,2.2vw,32px);          /* одна пара полей на всю страницу */
+  --gap:clamp(96px,13vw,200px);        /* расстояние между секциями */
+  --ease:cubic-bezier(.2,.7,.2,1);
 }
-*{margin:0;padding:0;box-sizing:border-box}
+
+*,*::before,*::after{box-sizing:border-box}
+*{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
 /* без scroll-behavior: плавность даёт Lenis, иначе они дерутся */
 body{
-  background:var(--bg);color:var(--text);font-family:var(--sans);font-weight:300;
-  font-size:17px;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  background:var(--bg);color:var(--ink);font-family:var(--text);font-weight:400;
+  font-size:var(--step-body);line-height:1.5;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden;
 }
-img{display:block;max-width:100%}
+img,video{display:block;max-width:100%}
 a{color:inherit}
-.wrap{max-width:1180px;margin:0 auto;padding:0 24px;position:relative;z-index:3}
-section{padding:clamp(66px,8vw,110px) 0;position:relative;z-index:3}
+::selection{background:var(--pink);color:var(--on-pink)}
+:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
 
-/* ---------- 3D СЦЕНА ---------- */
-#scene{position:fixed;inset:0;z-index:0;pointer-events:none;
-  background:
-    radial-gradient(1100px 720px at 76% 6%, rgba(255,79,168,.18), transparent 60%),
-    radial-gradient(900px 700px at 6% 92%, rgba(139,107,255,.16), transparent 58%),
-    linear-gradient(180deg,#2C2C34 0%, #26262D 46%, #1F1F26 100%);
+/* ---------- типографика ---------- */
+h1,h2,h3{font-family:var(--display);font-weight:900;letter-spacing:-.025em;line-height:.92}
+h2{font-size:var(--step-head)}
+.lead{font-size:var(--step-lead);line-height:1.2;letter-spacing:-.01em;max-width:30ch}
+.note{color:var(--muted);max-width:46ch}
+.nw{white-space:nowrap}  /* «3D-мультики» не рвётся на дефисе */
+
+/* ---------- шапка ---------- */
+.top{position:absolute;inset:0 0 auto 0;z-index:20;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:clamp(12px,1.6vw,22px) var(--m)}
+.logo{display:block;width:clamp(54px,5vw,76px);transition:transform .35s var(--ease)}
+.logo:hover{transform:rotate(-6deg) scale(1.06)}
+.logo img{width:100%;height:auto}
+
+/* ---------- секции ---------- */
+.frame{padding-inline:var(--m)}
+section{position:relative}
+.block{padding-block:var(--gap) 0}
+.block-head{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--m);align-items:end}
+.block-head h2{grid-column:1 / span 7}
+.block-head .note{grid-column:9 / span 4;padding-bottom:.5em}
+
+/* ---------- hero ---------- */
+/* Сцена 1. Слои: надпись (1) → большой кот (2) → текст, чипсы и кнопки (3). */
+.hero{position:relative}
+.hero-stage{position:relative;min-height:100svh;display:grid;
+  grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr auto;column-gap:var(--m);
+  padding:clamp(110px,21svh,250px) var(--m) var(--m)}
+.giant{grid-column:1 / -1;grid-row:1;position:relative;z-index:1;
+  font-size:var(--step-giant);letter-spacing:-.055em;line-height:.8;white-space:nowrap}
+/* маска: надпись выезжает снизу; поля не дают обрезать точку над «i» и край последней буквы */
+.giant-mask{display:block;overflow:hidden;padding:.07em .07em .04em .05em;margin:-.07em -.07em -.04em -.05em}
+/* сдвиг влево: буква «b» встаёт ровно на левое поле */
+.giant-line{display:block;will-change:transform;margin-left:-.033em}
+/* большой кот стоит перед буквами: обёртку двигает прокрутка (сцены), картинку двигает мышь */
+/* кот стоит чуть выше нижнего края: на низком экране лапы и хвост видны целиком */
+#hero-cat{position:absolute;z-index:2;left:50%;bottom:clamp(8px,1.6svh,20px);translate:-50% 0;
+  height:min(82svh,720px);aspect-ratio:514 / 690;pointer-events:none}
+#hero-cat .cat-live{width:100%;height:100%;object-fit:contain;object-position:center bottom;
+  transform-origin:50% 100%;-webkit-user-drag:none;user-select:none}
+
+.hero-facts{grid-column:1;grid-row:3;align-self:end;position:relative;z-index:3;max-width:min(36vw,520px)}
+.hero .lead{max-width:20ch}
+.chips{list-style:none;display:flex;flex-wrap:wrap;gap:12px 10px;margin-top:clamp(18px,2vw,28px)}
+.chip{display:inline-flex;align-items:center;height:46px;padding:0 20px;border-radius:999px;
+  background:var(--pink);color:var(--on-pink);font-weight:700;font-size:var(--step-body);white-space:nowrap;
+  transition:rotate .35s var(--ease),translate .35s var(--ease)}
+.chip:nth-child(1){rotate:-4deg}
+.chip:nth-child(2){rotate:3deg}
+.chip:nth-child(3){rotate:-2deg}
+.chip:hover{rotate:0deg;translate:0 -3px}
+
+.pills{grid-column:2;grid-row:3;align-self:end;position:relative;z-index:3}
+.pills ul{list-style:none;display:grid;gap:10px;width:clamp(230px,19vw,290px)}
+.pill{display:flex;align-items:center;justify-content:space-between;gap:16px;height:58px;padding:0 22px 0 28px;
+  border-radius:999px;background:var(--surface-2);color:var(--ink);font-weight:500;font-size:var(--step-body);
+  text-decoration:none;transition:background .25s,color .25s,transform .25s var(--ease)}
+.pill svg{width:20px;height:20px;flex:none;transition:transform .3s var(--ease)}
+.pill:hover{background:var(--ink);color:var(--bg)}
+.pill:hover svg{transform:translateX(4px)}
+.pill:active{transform:scale(.97)}
+.pill.go{background:var(--ink);color:var(--bg);font-weight:700}
+.pill.go:hover{background:var(--pink);color:var(--on-pink)}
+.pill.go:hover svg{transform:translate(3px,-3px)}
+
+/* ---------- сцена 2: Маша ----------
+   По умолчанию (телефон, «уменьшить движение», без скриптов) это обычный блок под первым экраном.
+   На компьютере скрипт вешает на .hero класс .is-scenes: блок ложится поверх первого экрана,
+   и прокрутка ведёт «камеру» от сцены к сцене. */
+.scene2{position:relative;display:grid;grid-template-columns:minmax(0,1fr);row-gap:clamp(20px,5vw,36px);
+  padding:clamp(56px,12vw,110px) var(--m) 0}
+.scene2-text{order:-1}
+/* «Привет,» / «меня зовут Маша»: две строки, вторая всегда целиком.
+   На телефоне вторая строка занимает всю ширину между полями. */
+.scene2-text h2{font-size:min(calc((100vw - 2 * var(--m)) / 8.3),var(--step-head))}
+.scene2-text h2 .l{display:block;white-space:nowrap}
+.scene2-text .lead{margin-top:.6em;max-width:17ch}
+.scene2-hint{margin-top:1.3em;font-weight:500;color:var(--muted);max-width:30ch}
+.scene2-hint span{color:var(--pink);font-weight:700}
+.scene2-masha{justify-self:center;height:min(64svh,600px);aspect-ratio:654 / 1800}
+.scene2-masha img{width:100%;height:100%;object-fit:contain;object-position:center bottom;
+  -webkit-user-drag:none;user-select:none}
+@media (min-width:901px){
+  /* Конец сцены 2: Маша почти на высоту экрана слева, крупный заголовок сверху справа от неё,
+     низ правой части свободен: туда в сцене 3 выедет ноутбук. */
+  .scene2{grid-template-columns:auto minmax(0,1fr);column-gap:clamp(24px,3vw,56px);align-items:start;
+    min-height:100svh;padding:0 var(--m) 0 calc(var(--m) + 4vw)}
+  .scene2-masha{grid-column:1;grid-row:1;justify-self:start;align-self:end;height:min(95svh,1120px)}
+  .scene2-text{grid-column:2;grid-row:1;order:0;padding-top:clamp(96px,16svh,170px)}
+  /* заголовок как можно крупнее, но вторая строка помещается справа от Маши */
+  .scene2-text h2{font-size:min(7.4vw,9rem,calc((100vw - 34svh - 3 * var(--m) - 7vw) / 8.3))}
+  .scene2-text .lead{max-width:24ch}
+  .scene2-hint{max-width:none}
+  .hero.is-scenes{height:100svh;overflow:hidden}
+  .hero.is-scenes .scene2{position:absolute;inset:0;z-index:4;pointer-events:none}
+  .hero.is-scenes .giant,.hero.is-scenes #hero-cat,.hero.is-scenes .scene2-masha{will-change:transform,opacity}
 }
-#scene canvas{display:block;width:100%;height:100%}
 
-/* ---------- ТИПОГРАФИКА ---------- */
-h1,h2,h3{font-family:var(--display);font-weight:700;text-transform:uppercase;line-height:1.06;letter-spacing:.005em}
-h2{font-size:clamp(30px,4.6vw,58px)}
-h3{font-size:clamp(18px,1.9vw,24px);line-height:1.2;font-weight:600}
-.scr{font-family:var(--script);text-transform:none;color:var(--pink);letter-spacing:0;
-  font-weight:400;display:inline-block;line-height:1.35;
-  text-shadow:0 0 26px rgba(255,79,168,.45);}
-h1 .scr{font-size:.82em;margin-left:.06em}
-h2 .scr{font-size:1.06em}
-.eyebrow{font-size:11.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--pink-2);margin-bottom:15px;font-weight:600}
-.lead{color:var(--muted);max-width:58ch;margin-top:17px;font-size:17.5px}
-.sec-head{max-width:700px;margin-bottom:clamp(36px,4.6vw,60px)}
-
-/* ---------- СТЕКЛО ---------- */
-.glass{
-  background:var(--glass);border:1px solid var(--line);border-radius:20px;
-  -webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);
-  box-shadow:0 20px 60px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.09);
+/* ---------- сцена 3: ноутбук, нарисованный кодом ----------
+   Все размеры от ширины экрана ноутбука --sw. Корпус: серебристая кромка, тонкая тёмная рамка, экран 16:10.
+   Низ: передняя кромка корпуса шире крышки, с выемкой посередине. Логотипа нет.
+   По умолчанию (телефон, «уменьшить движение») ноутбук стоит обычным блоком после сцены 2.
+   На компьютере он нарисован в натуральную величину окна и уменьшен скриптом: при «нырке»
+   он растёт обратно до своего размера, и картинка на экране остаётся чёткой. */
+.scene3{padding:clamp(56px,14vw,110px) var(--m) 0}
+.laptop{--sw:min(calc((100vw - 2 * var(--m)) / 1.16),760px);position:relative;width:calc(var(--sw) * 1.056);margin-inline:auto}
+.laptop-lid{padding:calc(var(--sw) * .008);border-radius:calc(var(--sw) * .03) calc(var(--sw) * .03) calc(var(--sw) * .006) calc(var(--sw) * .006);
+  background:linear-gradient(160deg,#eceef0 0%,#c9cbcf 45%,#dfe1e4 70%,#b4b6ba 100%)}
+.laptop-bezel{padding:calc(var(--sw) * .02);border-radius:calc(var(--sw) * .024) calc(var(--sw) * .024) calc(var(--sw) * .003) calc(var(--sw) * .003);background:#121212}
+.laptop-screen{position:relative;width:var(--sw);aspect-ratio:16 / 10;overflow:hidden;background:#0c0c0c;border-radius:calc(var(--sw) * .004)}
+/* строка браузера поверх верхнего края скриншота; текст не мельче 10px, даже когда ноутбук уменьшен */
+.laptop-bar{--fs:max(calc(var(--sw) * .023),10px);position:absolute;inset:0 0 auto 0;display:flex;align-items:center;gap:calc(var(--fs) * .45);
+  height:calc(var(--fs) * 2.3);padding:0 calc(var(--fs) * .9);background:#ECE8E3;color:#2A2622;
+  font:500 var(--fs)/1 var(--text);white-space:nowrap}
+.laptop-bar i{flex:none;width:calc(var(--fs) * .62);height:calc(var(--fs) * .62);border-radius:50%;background:#CFC8BF}
+.laptop-bar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;margin-left:calc(var(--fs) * .6);
+  padding:calc(var(--fs) * .32) calc(var(--fs) * .8);border-radius:999px;background:#F8F6F3;text-align:center}
+.laptop-bar b{font-weight:inherit}
+/* на узком телефоне строка короче, чтобы слово «демо» не пряталось за многоточием */
+@media (max-width:420px){ .laptop-bar .bar-long{display:none} }
+/* пометка в углу, когда экран заполнил окно (только на компьютере) */
+.scene3-tag{display:none}
+.laptop-screen img{width:100%;height:100%;object-fit:cover;object-position:center top}
+.laptop-base{position:relative;width:calc(var(--sw) * 1.16);height:calc(var(--sw) * .03);margin-left:calc(var(--sw) * -.052);
+  border-radius:calc(var(--sw) * .003) calc(var(--sw) * .003) calc(var(--sw) * .05) calc(var(--sw) * .05) / calc(var(--sw) * .003) calc(var(--sw) * .003) calc(var(--sw) * .022) calc(var(--sw) * .022);
+  background:linear-gradient(180deg,#f1f2f4 0%,#d3d5d9 35%,#b2b4b8 80%,#8f9195 100%);
+  box-shadow:inset 0 calc(var(--sw) * .0016) 0 #8a8c90}
+/* выемка под палец посередине передней кромки */
+.laptop-base::before{content:"";position:absolute;left:50%;top:0;translate:-50% 0;width:calc(var(--sw) * .15);height:calc(var(--sw) * .01);
+  border-radius:0 0 calc(var(--sw) * .012) calc(var(--sw) * .012);background:linear-gradient(180deg,#a9abaf,#c8cacd)}
+/* мягкая тень на столе */
+.laptop-base::after{content:"";position:absolute;left:6%;right:6%;top:100%;height:calc(var(--sw) * .03);
+  background:radial-gradient(closest-side,rgba(17,17,17,.22),rgba(17,17,17,0));z-index:-1}
+@media (min-width:901px){
+  .hero.is-scenes .scene3{position:absolute;inset:0;z-index:5;padding:0;pointer-events:none}
+  /* натуральная величина: экран ноутбука закрывает окно целиком */
+  .hero.is-scenes .laptop{--sw:max(100vw,160svh);position:absolute;left:0;top:0;margin:0;
+    transform-origin:0 0;visibility:hidden;will-change:transform}
+  .hero.is-scenes .scene3-tag{display:inline-flex;align-items:center;position:absolute;right:var(--m);bottom:var(--m);
+    height:40px;padding:0 18px;border-radius:999px;background:var(--ink);color:var(--bg);
+    font-weight:700;font-size:var(--step-small);visibility:hidden}
 }
 
-/* ---------- КНОПКИ ---------- */
-.btn{
-  display:inline-block;padding:15px 30px;border:0;cursor:pointer;text-decoration:none;border-radius:999px;
-  background:linear-gradient(135deg,var(--pink),#FF6FBB);color:#fff;font-family:var(--sans);font-weight:700;
-  font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;
-  box-shadow:0 10px 28px rgba(255,79,168,.34);
-  transition:transform .2s ease, box-shadow .3s ease, filter .3s;
+/* ---------- работы: лента карточек ----------
+   Без скриптов (и на телефоне) это обычная лента со свайпом вбок.
+   На компьютере скрипт превращает её в барабан (класс .is-drum, стили ниже). */
+.works{padding-top:var(--gap)}
+.works-head{padding-inline:var(--m);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,30ch);
+  column-gap:var(--m);align-items:end}
+.works-head h2{font-size:var(--step-head)}
+.works-head h2 .thin{font-weight:500}
+.works-head p{max-width:30ch;padding-bottom:.4em}
+.works-track{display:flex;align-items:flex-start;gap:clamp(20px,3vw,56px);
+  padding:clamp(28px,4vw,56px) var(--m) 8px;overflow-x:auto;scroll-snap-type:x mandatory;
+  scroll-padding-inline:var(--m);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.works-track::-webkit-scrollbar{display:none}
+.work{flex:none;width:min(78vw,520px);scroll-snap-align:start;margin-top:var(--off,0);
+  text-decoration:none;color:var(--ink);display:block}
+.work.tall{width:min(52vw,320px)}
+.work-pic{position:relative;overflow:hidden;border-radius:14px;background:var(--surface);aspect-ratio:3 / 2}
+.work.tall .work-pic{aspect-ratio:9 / 16}
+.work-pic img{width:100%;height:100%;object-fit:cover;object-position:center top;
+  transition:transform .7s var(--ease)}
+.work:hover .work-pic img{transform:scale(1.04)}
+.work-tag{position:absolute;left:12px;top:12px;height:32px;display:inline-flex;align-items:center;
+  padding:0 14px;border-radius:999px;background:var(--bg);color:var(--ink);font-weight:700;font-size:var(--step-small)}
+.work-tag.real{background:var(--pink);color:var(--on-pink)}
+.work-cap{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:16px}
+.work h3{font-size:var(--step-lead);letter-spacing:-.02em;line-height:1.05}
+.work-cap svg{width:22px;height:22px;flex:none;transition:transform .3s var(--ease)}
+.work:hover .work-cap svg{transform:translate(3px,-3px)}
+.work p{margin-top:8px;max-width:40ch}
+.work:focus-visible{outline-offset:6px}
+
+/* ---------- лента работ: барабан (компьютер) ----------
+   Секция в коротком пине, карточки стоят на дуге невидимого цилиндра и поворачиваются при прокрутке.
+   Перспектива только у сцены, сами карточки плоские (без preserve-3d): в Safari вложенный 3D мерцает.
+   Глубину по z-index ставит скрипт. Все картинки одной высоты --ch, «Будра» вертикальная 3:4. */
+@media (min-width:901px){
+  .works.is-drum{--ch:min(40svh,400px);height:100svh;padding:clamp(24px,6svh,64px) 0 clamp(16px,3svh,40px);
+    display:flex;flex-direction:column;overflow:hidden}
+  .works.is-drum .works-head h2{font-size:min(var(--step-head),5.2vw,9svh);white-space:nowrap}
+  .works.is-drum .works-track{position:relative;flex:1;min-height:0;width:auto;padding:0;overflow:visible;
+    scroll-snap-type:none;perspective:1700px;perspective-origin:50% 45%}
+  .works.is-drum .work{position:absolute;left:50%;top:50%;width:calc(var(--ch) * 1.5);margin:0 0 0 calc(var(--ch) * -.75);
+    translate:0 -50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform,opacity;transform-origin:50% 50%}
+  .works.is-drum .work.tall{width:calc(var(--ch) * .75);margin-left:calc(var(--ch) * -.375)}
+  .works.is-drum .work .work-pic,.works.is-drum .work.tall .work-pic{aspect-ratio:auto;height:var(--ch)}
+  /* боковые карточки темнеют: затемнение отдельным слоем, его прозрачность ставит скрипт */
+  .works.is-drum .work-pic::after{content:"";position:absolute;inset:0;background:#111;opacity:var(--shade,0);pointer-events:none}
+  .works.is-drum .work-cap,.works.is-drum .work p{opacity:var(--cap,1)}
+  .works.is-drum .work p{max-width:34ch;margin-top:6px;line-height:1.42}
 }
-.btn:hover{filter:brightness(1.08);transform:translateY(-2px);box-shadow:0 16px 40px rgba(255,79,168,.46)}
-.btn:active{transform:translateY(0)}
-.btn.line{background:var(--glass-2);color:var(--text);border:1px solid var(--line-2);box-shadow:none;
-  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.btn.line:hover{background:rgba(255,255,255,.15);filter:none}
 
-/* ---------- ШАПКА ---------- */
-header{position:fixed;inset:14px 0 auto 0;z-index:60;transition:.3s}
-.nav{max-width:1180px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
-.plate{
-  display:flex;align-items:center;gap:11px;text-decoration:none;padding:9px 20px 9px 12px;border-radius:999px;
-  background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.20);
-  -webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);
-  box-shadow:0 10px 34px rgba(0,0,0,.35), 0 0 26px rgba(255,79,168,.20), inset 0 1px 0 rgba(255,255,255,.16);
-  transition:box-shadow .3s, transform .2s;
+/* ---------- мультики: серии в рамке телефона ----------
+   Экран 9:16, как сами ролики: картинка не обрезается и не растягивается. */
+.toons{display:flex;justify-content:center;gap:clamp(24px,5vw,88px);margin-top:clamp(32px,4.5vw,64px)}
+.toon{flex:none;width:min(300px,calc(58svh * 9 / 16 + 24px))}
+.phone{position:relative;padding:4.2% 3.8%;border-radius:13% / 7.4%;background:#121212;
+  box-shadow:inset 0 0 0 2px #2b2b2b,0 34px 60px -34px rgba(17,17,17,.5)}
+/* боковые кнопки корпуса */
+.phone::before,.phone::after{content:"";position:absolute;width:3px;border-radius:2px;background:#1d1d1d}
+.phone::before{left:-3px;top:20%;height:9%}
+.phone::after{right:-3px;top:26%;height:13%}
+.phone video{display:block;width:100%;height:auto;aspect-ratio:9 / 16;object-fit:cover;border-radius:9% / 5.1%;background:#262626}
+.toon-sound{position:absolute;right:9%;bottom:6.5%;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 13px;
+  border:0;border-radius:999px;background:rgba(17,17,17,.74);color:#fff;font:600 var(--step-small)/1 var(--text);
+  cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:background .2s,transform .2s var(--ease)}
+.toon-sound svg{width:18px;height:18px;flex:none}
+.toon-sound:hover{background:var(--ink)}
+.toon-sound:active{transform:scale(.96)}
+.toon-sound[aria-pressed="true"]{background:var(--pink);color:var(--on-pink)}
+.toon figcaption{display:flex;flex-direction:column;gap:4px;margin-top:16px}
+.toon figcaption b{font-family:var(--display);font-weight:900;font-size:var(--step-body);letter-spacing:-.01em}
+.toon figcaption span{color:var(--muted);font-size:var(--step-small);white-space:nowrap}
+@media (max-width:760px){
+  /* телефон: серии листаются вбок, по одной на экран */
+  .toons{justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;
+    margin-inline:calc(var(--m) * -1);padding:0 var(--m) 8px;scroll-padding-inline:var(--m)}
+  .toons::-webkit-scrollbar{display:none}
+  .toon{width:min(68vw,300px);scroll-snap-align:start}
 }
-.plate:hover{transform:translateY(-1px);box-shadow:0 12px 40px rgba(0,0,0,.4), 0 0 40px rgba(255,79,168,.35), inset 0 1px 0 rgba(255,255,255,.2)}
-.plate img{width:34px;filter:drop-shadow(0 0 12px rgba(255,79,168,.65))}
-.plate b{font-family:var(--display);font-size:21px;font-weight:600;letter-spacing:.04em;text-transform:lowercase}
-.plate b i{font-style:normal;color:var(--pink)}
-.menu-plate{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:999px;
-  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);
-  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
-  box-shadow:0 10px 30px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.12)}
-.nav-links{display:flex;gap:4px;list-style:none;align-items:center}
-.nav-links a{text-decoration:none;font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);
-  font-weight:600;padding:9px 14px;border-radius:999px;transition:.2s}
-.nav-links a:hover{color:#fff;background:rgba(255,255,255,.1)}
-.burger{display:none;background:none;border:0;cursor:pointer;padding:9px 11px;border-radius:999px}
-.burger i{display:block;width:20px;height:2px;background:var(--text);margin:4px 0;border-radius:2px}
 
-/* ---------- ГЕРОЙ ---------- */
-.hero{min-height:100svh;display:flex;align-items:center;padding:132px 0 64px}
-.hero-grid{display:grid;grid-template-columns:1.06fr .94fr;gap:clamp(28px,4vw,56px);align-items:center}
-.hero-copy{padding:clamp(28px,3.4vw,44px);border-radius:24px}
-.hero h1{font-size:clamp(38px,6vw,86px)}
-.hero p{color:var(--muted);margin-top:20px;max-width:46ch;font-size:clamp(17px,1.4vw,19px)}
-.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
-.facts{display:flex;gap:clamp(20px,3.4vw,44px);flex-wrap:wrap;margin-top:36px;padding-top:24px;border-top:1px solid var(--line)}
-.facts b{display:block;font-family:var(--display);font-size:clamp(24px,2.8vw,36px);font-weight:700}
-.facts b em{font-style:normal;color:var(--pink)}
-.facts small{font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
-.hero-stage{min-height:clamp(320px,46vh,520px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding-bottom:10px}
-.cat3d{position:relative;will-change:transform;transform-style:preserve-3d}
-/* подложка: кот не должен теряться на тёмной странице */
-.cat3d::before{content:"";position:absolute;left:50%;top:54%;width:150%;height:125%;transform:translate(-50%,-50%);
-  background:
-    radial-gradient(ellipse 46% 52% at 50% 50%, rgba(255,255,255,.10) 0%, transparent 70%),
-    radial-gradient(circle, rgba(255,79,168,.42) 0%, rgba(139,107,255,.22) 44%, transparent 70%);
-  filter:blur(18px);z-index:0;border-radius:50%}
-.cat3d img,.cat3d video{height:clamp(300px,50vh,540px);width:auto;display:block;position:relative;z-index:1;
-  filter:drop-shadow(0 30px 46px rgba(0,0,0,.62)) drop-shadow(0 0 38px rgba(255,79,168,.28))}
-/* ролик с прозрачным слоем перекрывает картинку, как только пошёл */
-.cat3d video{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);opacity:0;transition:opacity .5s}
-.cat3d.playing video{opacity:1}
-.cat3d.playing img{opacity:0}
-.hint{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);
-  padding:11px 20px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);
-  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);text-align:center}
-
-/* ---------- КАРТОЧКИ ---------- */
-.why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2.2vw,26px)}
-.card{padding:clamp(24px,2.7vw,34px);border-radius:22px;transition:transform .35s ease, box-shadow .35s ease, border-color .35s}
-.card:hover{transform:translateY(-8px);border-color:rgba(255,79,168,.45);box-shadow:0 30px 70px rgba(0,0,0,.45), 0 0 40px rgba(255,79,168,.12)}
-.card .n{font-family:var(--display);font-size:40px;font-weight:700;color:transparent;-webkit-text-stroke:1.4px var(--pink);line-height:1;margin-bottom:14px}
-.card p{margin-top:10px;color:var(--muted);font-size:16.5px}
-
-/* ---------- КЕЙС ---------- */
-.case{display:grid;grid-template-columns:1.02fr .98fr;gap:clamp(28px,4vw,56px);align-items:center;perspective:1100px}
-.case-shot{
-  position:relative;overflow:hidden;border-radius:20px;cursor:pointer;transform-style:preserve-3d;
-  transition:transform .45s cubic-bezier(.2,.7,.3,1), box-shadow .45s, opacity .6s;
+/* ---------- условия: цены и шаги ---------- */
+.price{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--m);align-items:stretch;margin-top:clamp(32px,4.5vw,64px)}
+.price-extra{grid-column:1 / -1}
+.price-extra ul{columns:2;column-gap:clamp(32px,4vw,64px)}
+.price-extra li{break-inside:avoid}
+/* карточка мультиков: та же тёмная карточка, цены строками */
+.price-list{list-style:none;margin-top:clamp(22px,2.6vw,34px)}
+.price-list li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:14px 0;
+  box-shadow:inset 0 -1px 0 rgba(245,242,238,.16)}
+.price-list li b{flex:none;font-weight:700;white-space:nowrap;color:var(--pink)}
+.price-main{padding:clamp(28px,3.4vw,48px);border-radius:24px;background:var(--ink);color:var(--bg)}
+.price-kind{font-weight:700;color:#CFC9C0}
+.price-num{font-family:var(--display);font-weight:900;font-size:var(--step-head);letter-spacing:-.03em;line-height:.95;margin-top:.15em;white-space:nowrap}
+.price-num span{color:var(--pink)}
+.price-term{margin-top:12px;color:#CFC9C0}
+.price-incl{list-style:none;margin-top:clamp(22px,2.6vw,34px);display:grid;gap:12px}
+.price-incl li{position:relative;padding-left:28px}
+.price-incl li::before{content:"";position:absolute;left:0;top:.62em;width:14px;height:2px;border-radius:2px;background:var(--pink)}
+.price-extra{padding:clamp(28px,3.4vw,48px);border-radius:24px;background:var(--surface)}
+.price-extra h3{font-size:var(--step-lead);letter-spacing:-.02em;line-height:1.05}
+.price-extra ul{list-style:none;margin-top:clamp(16px,2vw,24px)}
+.price-extra li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:14px 0;
+  box-shadow:inset 0 -1px 0 rgba(17,17,17,.12)}
+.price-extra li b{flex:none;font-weight:700;white-space:nowrap}
+.price-note{margin-top:18px;font-size:var(--step-small);color:var(--muted);max-width:44ch}
+.steps-title{margin-top:clamp(64px,8vw,120px);font-size:var(--step-lead);letter-spacing:-.02em;line-height:1.1}
+.steps-title .thin{font-weight:500}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--m);margin-top:clamp(20px,2.4vw,32px)}
+.steps li{padding:clamp(22px,2.4vw,32px);border-radius:20px;background:var(--surface)}
+.steps h4{margin-top:0;font-family:var(--display);font-weight:900;font-size:var(--step-lead);letter-spacing:-.02em;line-height:1}
+.steps p{margin-top:10px;color:var(--muted)}
+@media (max-width:1100px){ .steps{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:760px){
+  .price{grid-template-columns:minmax(0,1fr)}
+  .price-extra ul{columns:1}
+  .price-list li{flex-direction:column;gap:4px}
+  .steps{grid-template-columns:minmax(0,1fr)}
+  .price-extra li{flex-direction:column;gap:4px}
 }
-.case-shot:hover{box-shadow:0 34px 90px rgba(0,0,0,.5), 0 0 50px rgba(255,79,168,.22)}
-.case-shot .bar{display:flex;align-items:center;gap:6px;padding:12px 16px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.05)}
-.case-shot .bar i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.25);display:block}
-.case-shot .bar i:first-child{background:var(--pink)}
-.case-shot .bar span{margin-left:8px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.case-shot img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 26%;transition:transform .7s}
-.case-shot:hover img{transform:scale(1.05)}
-.enter{position:absolute;inset:auto 0 0 0;padding:18px;display:flex;justify-content:center;
-  background:linear-gradient(to top, rgba(20,20,25,.9), transparent);
-  font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:700}
-body.zoom .case-shot{transform:translateZ(430px) scale(1.06);opacity:0;transition:.8s cubic-bezier(.7,0,.35,1)}
-.case-meta{list-style:none;margin:20px 0 24px;border-top:1px solid var(--line)}
-.case-meta li{display:flex;gap:16px;padding:11px 0;border-bottom:1px solid var(--line);font-size:16.5px}
-.case-meta span:first-child{flex:0 0 40%;color:var(--muted)}
-.tag{display:inline-block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--pink-2);
-  border:1px solid rgba(255,79,168,.4);padding:6px 13px;border-radius:999px;margin:0 7px 7px 0;background:rgba(255,79,168,.07)}
-.soon{margin-top:clamp(34px,4.4vw,54px);padding:24px 28px;border-radius:20px;color:var(--muted);font-size:16.5px}
 
-/* ---------- ЦЕНЫ ---------- */
-.price-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(22px,3vw,44px);align-items:start}
-.price-main{padding:clamp(26px,3.4vw,42px);border-radius:24px;
-  background:linear-gradient(158deg, rgba(255,79,168,.20), rgba(255,255,255,.05) 52%);
-  border:1px solid rgba(255,79,168,.32);
-  -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
-  box-shadow:0 24px 70px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.12)}
-.price-main .num{font-family:var(--display);font-size:clamp(40px,5.4vw,70px);font-weight:700;line-height:1;margin:4px 0 8px}
-.price-main .num em{font-style:normal;color:var(--pink-2)}
-.price-main .term{color:var(--muted);font-size:15px}
-.incl{list-style:none;margin-top:24px;border-top:1px solid var(--line)}
-.incl li{padding:11px 0 11px 24px;border-bottom:1px solid var(--line);position:relative;font-size:15.5px}
-.incl li::before{content:"";position:absolute;left:0;top:20px;width:11px;height:2px;border-radius:2px;background:var(--pink)}
-.extra-box{padding:clamp(24px,3vw,34px);border-radius:24px}
-.extra{list-style:none}
-.extra li{display:flex;justify-content:space-between;gap:18px;padding:13px 0;border-bottom:1px solid var(--line);font-size:15.5px}
-.extra li:last-child{border-bottom:0}
-.extra li span{color:var(--muted)}
-.extra li b{font-weight:600;white-space:nowrap}
-.price-note{margin-top:18px;font-size:13.5px;color:var(--muted)}
+/* ---------- поля-заготовки каркаса ---------- */
+.slot{margin-top:clamp(28px,4vw,56px);background:var(--surface);
+  min-height:clamp(260px,44vw,560px);display:flex;align-items:flex-end;padding:var(--m)}
+.slot p{font-size:var(--step-body);max-width:44ch}
 
-/* ---------- ШАГИ ---------- */
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(14px,2vw,22px)}
-.step{padding:clamp(20px,2.4vw,28px);border-radius:20px}
-.step b{display:block;font-size:11px;letter-spacing:.2em;color:var(--pink-2);margin-bottom:10px;font-weight:700}
-.step p{color:var(--muted);font-size:16px;margin-top:8px}
+/* ---------- контакт ---------- */
+.contact{margin-top:var(--gap);background:var(--pink);color:var(--on-pink);
+  padding:clamp(56px,9vw,140px) var(--m)}
+/* текст слева, фото Маши справа стоит на нижнем краю блока */
+.contact{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--m);align-items:center;padding-bottom:0}
+.contact-text{padding-bottom:clamp(56px,9vw,140px)}
+.contact h2{max-width:12ch}
+.contact .lead{margin-top:clamp(20px,2.4vw,32px)}
+.btn.btn-big{display:inline-flex;align-items:center;gap:14px;min-height:72px;padding:0 34px;font-size:var(--step-lead);letter-spacing:-.01em}
+.btn-big svg{width:26px;height:26px;flex:none;transition:transform .3s var(--ease)}
+.btn-big:hover svg{transform:translate(3px,-3px)}
+.contact-photo{position:relative;align-self:end;margin-right:clamp(0px,4vw,80px)}
+.contact-photo img{display:block;height:min(72svh,640px);width:auto}
+.contact-photo figcaption{position:absolute;left:0;top:30%;translate:calc(-100% - 14px) 0;rotate:-4deg;
+  padding:10px 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:700;font-size:var(--step-small);white-space:nowrap}
+.btn{display:inline-block;margin-top:clamp(24px,3vw,40px);padding:18px 30px;border-radius:999px;
+  background:var(--ink);color:var(--bg);font-family:var(--text);font-weight:700;font-size:var(--step-body);
+  text-decoration:none;transition:transform .25s var(--ease),background .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0) scale(.98)}
 
-/* ---------- FAQ ---------- */
-.faq{padding:clamp(10px,2vw,26px) clamp(20px,3vw,34px);border-radius:24px}
-.faq details{border-bottom:1px solid var(--line)}
-.faq details:last-child{border-bottom:0}
-.faq summary{cursor:pointer;list-style:none;padding:20px 44px 20px 0;position:relative;
-  font-family:var(--display);font-size:17.5px;font-weight:600;text-transform:uppercase;letter-spacing:.01em}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";position:absolute;right:4px;top:50%;transform:translateY(-50%);
-  font-family:var(--sans);font-weight:300;font-size:24px;color:var(--pink);transition:transform .25s}
-.faq details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
-.faq details p{padding:0 44px 22px 0;color:var(--muted);max-width:72ch}
+/* ---------- подвал ---------- */
+footer{background:var(--ink);color:var(--bg);padding:clamp(40px,5vw,72px) var(--m) var(--m)}
+.foot{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--m);row-gap:32px}
+.foot > div:nth-child(1){grid-column:1 / span 5}
+.foot > div:nth-child(2){grid-column:7 / span 3}
+.foot > div:nth-child(3){grid-column:10 / span 3}
+.foot ul{list-style:none}
+.foot li{margin-top:6px}
+.foot b{font-weight:700}
+.foot span,.foot li{color:#CFC9C0}
+.foot a{color:var(--bg);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.foot a:hover{color:var(--pink)}
+.foot-name{font-family:var(--display);font-weight:900;font-size:var(--step-giant);letter-spacing:-.055em;
+  line-height:.8;white-space:nowrap;margin:clamp(56px,10vw,160px) 0 0 -.033em}
+.legal{margin-top:18px;font-size:var(--step-small);color:#CFC9C0}
 
-/* ---------- ФИНАЛ ---------- */
-.cta{text-align:center}
-.cta-box{padding:clamp(38px,5.4vw,74px) clamp(24px,4vw,56px);border-radius:28px;
-  background:linear-gradient(158deg, rgba(255,79,168,.18), rgba(255,255,255,.05) 55%);
-  border:1px solid rgba(255,79,168,.3);
-  -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
-  box-shadow:0 30px 80px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.12)}
-.cta .lead{margin:16px auto 0}
-.cta-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:32px}
-
-/* ---------- ПОДВАЛ ---------- */
-footer{padding:48px 0 34px;font-size:14.5px;color:var(--muted);position:relative;z-index:3;
-  background:rgba(20,20,25,.5);border-top:1px solid var(--line);
-  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
-.foot{display:flex;justify-content:space-between;gap:32px;flex-wrap:wrap;align-items:flex-start}
-footer h4{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--text);margin-bottom:13px;font-weight:700}
-footer ul{list-style:none}
-footer li{margin-bottom:8px}
-footer a{color:var(--text);text-decoration:none;border-bottom:1px solid var(--line-2)}
-footer a:hover{border-color:var(--pink);color:var(--pink-2)}
-.legal{margin-top:32px;padding-top:20px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.7}
-
-/* ---------- ПОЯВЛЕНИЕ ---------- */
-.fade{opacity:0;transform:translateY(30px) scale(.985);transition:opacity .8s ease, transform .9s cubic-bezier(.2,.7,.3,1)}
-.fade.in{opacity:1;transform:none}
-body.diving .hero-grid{transform:scale(1.14);opacity:0;transition:transform 1s cubic-bezier(.7,0,.35,1), opacity .85s}
-.hero-grid{transition:transform .5s, opacity .5s}
-
-@media (prefers-reduced-motion: reduce){ .fade{transition:none;opacity:1;transform:none} }
-@media (max-width:980px){
-  .why-grid,.steps{grid-template-columns:1fr 1fr}
-  .hero-grid,.case,.price-grid{grid-template-columns:1fr}
-  .hero{padding-top:120px}
-  .hero-stage{min-height:0;order:-1;margin-bottom:10px}
-  .cat3d img{height:min(42vh,330px)}
+/* ---------- низкий экран ноутбука: кнопки в два ряда ---------- */
+@media (min-width:901px) and (max-height:760px){
+  .hero-stage{padding-top:clamp(84px,12svh,110px)}
+  .pills ul{grid-template-columns:1fr 1fr;width:clamp(400px,36vw,520px)}
 }
-@media (max-width:640px){
-  body{font-size:17px}
-  .lead,.card p{font-size:17px}
-  .why-grid,.steps{grid-template-columns:1fr}
-  .nav-links{display:none;position:absolute;top:calc(100% + 10px);right:20px;left:20px;
-    flex-direction:column;gap:2px;padding:12px;border-radius:20px;
-    background:rgba(35,35,42,.96);border:1px solid var(--line);
-    -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
-  .nav-links.open{display:flex}
-  .nav-links a{display:block;padding:13px 14px;width:100%}
-  .burger{display:block}
-  .menu-plate{padding:5px}
-  .extra li{flex-direction:column;gap:2px}
-  .hero{min-height:auto;padding:108px 0 56px}
+
+/* ---------- телефон и планшет ---------- */
+@media (max-width:900px){
+  /* порядок сверху вниз как на компьютере: логотип, надпись, фигура, подзаголовок, чипсы, кнопки */
+  .hero-stage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(190px,1fr) auto auto;
+    padding-top:clamp(84px,11svh,112px)}
+  .giant{grid-column:1;grid-row:1}
+  /* фигура стоит в своём ряду между надписью и текстом: макушка чуть заходит на буквы, чипсы её не касаются */
+  #hero-cat{position:relative;grid-column:1;grid-row:2;left:auto;bottom:auto;translate:none;
+    width:100%;height:auto;aspect-ratio:auto;margin-top:-7vw}
+  #hero-cat .cat-live{position:absolute;inset:0}
+  .hero-facts{grid-column:1;grid-row:3;max-width:none;padding-top:14px}
+
+  .hero .lead{max-width:22ch}
+  .chips{flex-wrap:wrap;gap:8px 6px;margin-top:16px}
+  .chip{height:clamp(34px,9.6vw,44px);padding:0 clamp(10px,2.8vw,18px);font-size:clamp(.8125rem,3.7vw,1.0625rem)}
+  .pills{grid-column:1;grid-row:4;margin-top:clamp(28px,4.5svh,44px)}
+  .pills ul{width:auto;grid-template-columns:1fr 1fr;gap:8px}
+  .pill{height:54px;padding:0 16px 0 20px}
+  /* больше воздуха между кнопками первого экрана и началом сцены 2 */
+  .scene2{padding-top:clamp(96px,28vw,160px)}
+}
+/* телефон: кот без прозрачности (H.264 на цвете фона страницы), под буквами, а не поверх них;
+   края кадра растушёваны маской, чтобы рамки не было видно даже при сдвиге цвета после сжатия */
+@media (max-width:768px){
+  #hero-cat{margin-top:clamp(6px,2vw,12px)}
+  /* коробка видео ровно по пропорциям ролика (594x770), иначе маска растушёвывает пустые поля коробки, а не края кадра */
+  /* по центру экрана стоит ТЕЛО кота, а не рамка: справа в рамке запас под хвост.
+     Средняя линия головы и корпуса на первом кадре: x=208 из 594, центр рамки 297, сдвиг 15% ширины видео */
+  #hero-cat .cat-live{inset:0 auto auto 50%;translate:-50% 0;transform:translateX(15%);width:auto;height:100%;max-width:100%;aspect-ratio:594 / 770;
+    -webkit-mask-image:linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 7%,#000 93%,transparent 100%);
+    -webkit-mask-composite:source-in;
+    mask-image:linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 7%,#000 93%,transparent 100%);
+    mask-composite:intersect}
+}
+@media (max-width:900px){
+  /* телефон: карточки одной высоты, без ступенек, иначе под лентой остаётся пустота от самой высокой */
+  .work{margin-top:0}
+  .work.tall{width:min(78vw,520px)}
+  .work.tall .work-pic{aspect-ratio:3 / 2}
+  .work.tall .work-pic img{object-position:center 18%}
+  .works-head{display:block}
+  .works-head p{margin-top:14px;padding-bottom:0;max-width:44ch}
+}
+@media (max-width:760px){
+  .contact{grid-template-columns:minmax(0,1fr)}
+  .contact-text{padding-bottom:0}
+  .contact-photo{justify-self:center;margin:clamp(32px,8vw,48px) 0 0}
+  .contact-photo img{height:min(64svh,460px)}
+  /* на телефоне сбоку от фигуры места нет: подпись над головой */
+  .contact-photo{display:flex;flex-direction:column;align-items:center}
+  .contact-photo figcaption{position:relative;order:-1;top:auto;left:auto;translate:none;margin-bottom:14px}
+  .btn.btn-big{min-height:64px;padding:0 28px}
+  .block-head{display:block}
+  .block-head .note{margin-top:16px;padding-bottom:0}
+  .foot{display:block}
+  .foot > div + div{margin-top:28px}
+}
+@media (prefers-reduced-motion:reduce){
+  .chip,.pill,.pill svg,.logo,.btn{transition:none}
 }
 </style>
 </head>
 <body>
 
-<div id="scene"></div>
-
-<header id="hdr">
-  <div class="nav">
-    <a class="plate" href="#top"><img src="img/logo.png" alt=""><b>budra<i>.ai</i></b></a>
-    <div class="menu-plate">
-      <ul class="nav-links" id="menu">
-        <li><a href="#kejsy">Кейсы</a></li>
-        <li><a href="#ceny">Цены</a></li>
-        <li><a href="#kak">Как работаем</a></li>
-        <li><a href="#voprosy">Вопросы</a></li>
-        <li><a href="#svyaz">Написать</a></li>
-      </ul>
-      <button class="burger" id="burger" aria-label="Меню"><i></i><i></i><i></i></button>
-    </div>
-  </div>
+<header class="top">
+  <a class="logo" href="#top" aria-label="budra.ai, наверх"><img src="img/logo-dark.png" width="311" height="320" alt="Логотип budra.ai: кот"></a>
 </header>
 
-<!-- ГЕРОЙ -->
+<main>
+
+<!-- 1. HERO -->
 <section class="hero" id="top">
-  <div class="wrap">
-    <div class="hero-grid">
-      <div class="hero-copy glass">
-        <div class="eyebrow">Сайты для малого бизнеса и селлеров</div>
-        <h1>Свой сайт<br>вместо <span class="scr">чужой полки</span></h1>
-        <p>Маркетплейсы поднимают комиссии, соцсети меняют правила, агрегаторы забирают ваших клиентов. Свой сайт: место, которое принадлежит только вам. Ваши клиенты, ваши правила, оплата напрямую.</p>
-        <div class="hero-actions">
-          <button class="btn" id="dive">Посмотреть работу</button>
-          <a class="btn line" data-tg href="#svyaz">Обсудить задачу</a>
-        </div>
-        <div class="facts">
-          <div><b>от 15 000 <em>₽</em></b><small>Сайт под ключ</small></div>
-          <div><b>3–5 <em>дней</em></b><small>Срок сборки</small></div>
-          <div><b>0 <em>%</em></b><small>Комиссии с продаж</small></div>
-        </div>
-      </div>
-      <div class="hero-stage">
-        <div class="cat3d" id="cat3d">
-          <video id="catvid" autoplay loop muted playsinline preload="auto">
-            <source src="video/cat.webm" type="video/webm">
-          </video>
-          <img src="img/cat.png" id="catimg" alt="Кот">
-        </div>
-      </div>
+  <div class="hero-stage">
+    <h1 class="giant"><span class="giant-mask"><span class="giant-line">budra.ai</span></span></h1>
+
+    <!-- живой кот: видео с прозрачным фоном. Chrome, Firefox: WebM VP9 с альфой; Safari и iPhone: HEVC с альфой (.mov).
+         Нужный источник выбирает скрипт, без скрипта и при «уменьшить движение» виден постер (первый кадр того же видео). -->
+    <div id="hero-cat" role="img" aria-label="Кот Стю, герой мультиков студии">
+      <video class="cat-live" width="514" height="690" poster="img/cat-live-poster.webp" data-phone-poster="img/cat-live-phone-poster.jpg"
+             muted loop playsinline disablepictureinpicture preload="none" aria-hidden="true">
+        <source src="video/cat-live.mov" type='video/mp4; codecs="hvc1"' data-alpha="hevc">
+        <source src="video/cat-live.webm" type="video/webm" data-alpha="vp9">
+        <source src="video/cat-live-phone.mp4" type="video/mp4" data-alpha="phone">
+      </video>
     </div>
+
+    <div class="hero-facts">
+      <p class="lead">сайты и <span class="nw">3D-мультики</span> для малого бизнеса</p>
+      <ul class="chips" aria-label="Коротко об условиях">
+        <li class="chip">за 3–5 дней</li>
+        <li class="chip">от 15 000 ₽</li>
+        <li class="chip"><span class="nw">3D-мультики</span></li>
+      </ul>
+    </div>
+
+    <nav class="pills" aria-label="Разделы">
+      <ul>
+        <li><a class="pill" href="#works">Работы <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg></a></li>
+        <li><a class="pill" href="#cartoons">Мультики <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg></a></li>
+        <li><a class="pill" href="#terms">Условия <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg></a></li>
+        <li><a class="pill go" href="https://t.me/budra96" target="_blank" rel="noopener">Написать <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15 15 5M7 5h8v8"/></svg></a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <!-- сцена 2: Маша -->
+  <div class="scene2">
+    <div class="scene2-masha">
+      <img src="img/masha-hero.webp" srcset="img/masha-hero-900.webp 327w, img/masha-hero.webp 654w"
+           sizes="(max-width:900px) 24svh, 35svh" width="654" height="1800" decoding="async"
+           alt="Маша, 3D-персонаж студии: чёрный бомбер, очки, ноутбук в руке">
+    </div>
+    <div class="scene2-text">
+      <h2><span class="l">Привет,</span> <span class="l">меня зовут Маша</span></h2>
+      <p class="lead">Собираю сайты и <span class="nw">3D-мультики</span> для малого бизнеса</p>
+      <p class="scene2-hint">Загляни в мой ноутбук: вот что я&nbsp;делаю&nbsp;<span aria-hidden="true">↓</span></p>
+    </div>
+  </div>
+
+  <!-- сцена 3: ноутбук, на экране демо «Миндаль». Картинка-украшение, ссылки на кейсы в ленте ниже -->
+  <div class="scene3" aria-hidden="true">
+    <div class="laptop">
+      <div class="laptop-lid"><div class="laptop-bezel"><div class="laptop-screen">
+        <img src="img/case-mindal.jpg" width="1440" height="1000" decoding="async" alt="">
+        <div class="laptop-bar"><i></i><i></i><i></i><span>Работа 01 · «Миндаль»<b class="bar-long">, студия маникюра</b> · демо</span></div>
+      </div></div></div>
+      <div class="laptop-base"></div>
+    </div>
+    <p class="scene3-tag">Работа 01 из 04 · демо</p>
   </div>
 </section>
 
-<!-- ПОЧЕМУ Я -->
-<section id="pochemu">
-  <div class="wrap">
-    <div class="sec-head fade">
-      <div class="eyebrow">Почему я</div>
-      <h2>Я сама продавала<br>на <span class="scr">Wildberries</span></h2>
-      <p class="lead">И знаю, каково зависеть от чужой площадки: сегодня правила одни, завтра другие, а клиенты и деньги как будто не твои. Поэтому я понимаю, насколько малому бизнесу важно своё пространство. Салону, мастеру, студии или магазину нужен свой сайт, где вы ни от кого не зависите.</p>
-    </div>
-    <div class="why-grid">
-      <div class="card glass fade">
-        <div class="n">01</div>
-        <h3>Понимаю задачу изнутри</h3>
-        <p>У меня был свой магазин на WB, я сама была по ту сторону. Знаю, что должно быть на первом экране, чтобы человек не ушёл через три секунды, а оставил заявку.</p>
-      </div>
-      <div class="card glass fade">
-        <div class="n">02</div>
-        <h3>Собираю быстро</h3>
-        <p>Работаю с ИИ как с командой разработки. То, что студия делает месяц, собирается за несколько дней. Цена соответствует.</p>
-      </div>
-      <div class="card glass fade">
-        <div class="n">03</div>
-        <h3>Отдаю готовое</h3>
-        <p>Сайт опубликован, оплата подключена, оферта и политика на месте. Вам остаётся вести трафик, а не разбираться с хостингом.</p>
-      </div>
-    </div>
+<!-- 2. РАБОТЫ -->
+<section class="works" id="works" aria-labelledby="works-title">
+  <div class="works-head">
+    <h2 id="works-title"><span class="thin">Сайты,</span> которые я&nbsp;собрала</h2>
+    <p>Три демо для салона, студии и стройки и мой собственный магазин. Нажмите, чтобы открыть сайт целиком.</p>
+  </div>
+  <div class="works-track">
+    <a class="work" href="cases/karkas/index.html" target="_blank" rel="noopener" style="--off:0px" data-drift="-30">
+      <div class="work-pic"><img src="img/case-karkas.jpg" width="1440" height="950" loading="lazy" alt="Демо-сайт каркасных домов «Лето рядом»: готовый дом вечером"><span class="work-tag">демо</span></div>
+      <div class="work-cap"><h3>«Лето рядом»</h3><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15 15 5M7 5h8v8"/></svg></div>
+      <p>Каркасные дома. Крутите страницу, и дом строится на глазах: от пустого участка до огней в окнах.</p>
+    </a>
+    <a class="work" href="cases/yoga/index.html" target="_blank" rel="noopener" style="--off:clamp(24px,10svh,110px)" data-drift="40">
+      <div class="work-pic"><img src="img/case-yoga.jpg" width="1440" height="950" loading="lazy" alt="Демо-сайт йога-студии «Лайм»"><span class="work-tag">демо</span></div>
+      <div class="work-cap"><h3>«Лайм»</h3><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15 15 5M7 5h8v8"/></svg></div>
+      <p>Йога-студия. Живое расписание: дни переключаются без перезагрузки, запись на пробное.</p>
+    </a>
+    <a class="work tall" href="cases/budra/index.html" target="_blank" rel="noopener" style="--off:clamp(8px,4svh,44px)" data-drift="-20">
+      <div class="work-pic"><img src="img/case-budra.jpg" width="670" height="1200" loading="lazy" alt="Сайт магазина поясов «Будра»"><span class="work-tag real">мой магазин</span></div>
+      <div class="work-cap"><h3>«Будра»</h3><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15 15 5M7 5h8v8"/></svg></div>
+      <p>Мой магазин поясов: продажа напрямую, мимо маркетплейса. Магазин закрыт, сайт сохранён.</p>
+    </a>
+    <a class="work" href="cases/mindal/index.html" target="_blank" rel="noopener" style="--off:0px" data-drift="30">
+      <div class="work-pic"><img src="img/case-mindal.jpg" width="1440" height="1000" loading="lazy" alt="Демо-сайт студии маникюра «Миндаль»"><span class="work-tag">демо</span></div>
+      <div class="work-cap"><h3>«Миндаль»</h3><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15 15 5M7 5h8v8"/></svg></div>
+      <p>Студия маникюра. Работы, цены и мастера на одном экране, запись в один шаг.</p>
+    </a>
   </div>
 </section>
 
-<!-- КЕЙС -->
-<section id="kejsy">
-  <div class="wrap">
-    <div class="sec-head fade">
-      <div class="eyebrow">Работы</div>
-      <h2>Кейс 01 — магазин<br>поясов <span class="scr">«Будра»</span></h2>
-      <p class="lead">Первый публичный кейс: мой собственный бренд. Всё было настоящим: товар мой, отзывы и рейтинг с Wildberries. Сейчас магазин закрыт, а сайт сохранён как пример работы, его можно открыть и посмотреть.</p>
-    </div>
-
-    <div class="case">
-      <div class="case-shot glass fade" id="shot" title="Открыть сайт">
-        <div class="bar"><i></i><i></i><i></i><span>магазин поясов «Будра»</span></div>
-        <img src="img/case-budra.jpg" alt="Сайт магазина поясов Будра">
-        <div class="enter">Войти в кейс →</div>
+<!-- 3. МУЛЬТИКИ -->
+<section class="block frame" id="cartoons" aria-labelledby="cartoons-title">
+  <div class="block-head">
+    <h2 id="cartoons-title">Мультики</h2>
+    <p class="note"><span class="nw">3D-мультики</span> для бизнеса: рилсы, поздравления, маскоты</p>
+  </div>
+  <div class="toons">
+    <figure class="toon">
+      <div class="phone">
+        <video width="720" height="1280" poster="img/seriya-01-poster.jpg" muted loop playsinline preload="none" controls
+               aria-label="Серия 01, «Бутерброд»: мультик про кота Стю и Машу">
+          <source src="video/seriya-01-buterbrod.mp4" type="video/mp4">
+        </video>
+        <button class="toon-sound" type="button" aria-pressed="false" hidden><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8v4h3l4 3V5L6 8H3z"/><path d="M13 7.5a3.5 3.5 0 0 1 0 5M15.5 5a7 7 0 0 1 0 10"/></svg><span>Включить звук</span></button>
       </div>
-      <div class="fade">
-        <h3>Что было и что стало</h3>
-        <p class="lead" style="margin-top:14px">Товар продавался только на Wildberries: комиссия площадки, ноль контактов покупателей, вся статистика чужая. Нужна была своя страница, куда можно вести людей из блога и продавать напрямую.</p>
-        <ul class="case-meta">
-          <li><span>Задача</span><span>Витрина с продажей напрямую, мимо площадки</span></li>
-          <li><span>Сделано</span><span>Одностраничный сайт, 2 товара, форма заказа с оплатой</span></li>
-          <li><span>Срок</span><span>Один вечер до первой версии</span></li>
-          <li><span>В комплекте</span><span>Оферта, политика конфиденциальности, реквизиты</span></li>
-        </ul>
-        <div><span class="tag">Адаптив</span><span class="tag">Приём оплаты</span><span class="tag">Отзывы с WB</span><span class="tag">Документы</span></div>
-        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:24px">
-          <a class="btn" href="cases/budra/index.html" target="_blank" rel="noopener">Открыть сайт</a>
-          <a class="btn line" href="#svyaz">Хочу такой же</a>
-        </div>
+      <figcaption><b>Серия 01 · «Бутерброд»</b><span>15 секунд</span></figcaption>
+    </figure>
+    <figure class="toon">
+      <div class="phone">
+        <video width="720" height="1280" poster="img/seriya-02-poster.jpg" muted loop playsinline preload="none" controls
+               aria-label="Серия 02, «Лежанка»: мультик про кота Стю и Машу">
+          <source src="video/seriya-02-lezhanka.mp4" type="video/mp4">
+        </video>
+        <button class="toon-sound" type="button" aria-pressed="false" hidden><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8v4h3l4 3V5L6 8H3z"/><path d="M13 7.5a3.5 3.5 0 0 1 0 5M15.5 5a7 7 0 0 1 0 10"/></svg><span>Включить звук</span></button>
       </div>
-    </div>
-
-    <div class="sec-head fade" style="margin-top:clamp(60px,8vw,100px)">
-      <div class="eyebrow">Концепт</div>
-      <h2>Концепт 02 — студия<br>маникюра <span class="scr">«Миндаль»</span></h2>
-      <p class="lead">Демо-проект: студия вымышленная, я собрала его, чтобы показать, как может выглядеть сайт мастера или салона. Ваши фото, цены и отзывы встают на место примеров.</p>
-    </div>
-
-    <div class="case">
-      <a class="case-shot glass fade" href="cases/mindal/index.html" target="_blank" rel="noopener" style="display:block;text-decoration:none" title="Открыть сайт">
-        <div class="bar"><i></i><i></i><i></i><span>студия маникюра «Миндаль»</span></div>
-        <img src="img/case-mindal.jpg" alt="Демо-сайт студии маникюра Миндаль">
-        <div class="enter">Открыть концепт →</div>
-      </a>
-      <div class="fade">
-        <h3>Для кого такой сайт</h3>
-        <p class="lead" style="margin-top:14px">Салоны красоты, мастера маникюра и педикюра, студии йоги, массажные кабинеты. Клиент за минуту видит работы, цены и мастеров и сразу записывается.</p>
-        <ul class="case-meta">
-          <li><span>Что внутри</span><span>Услуги и цены, работы, мастера, отзывы, онлайн-запись</span></li>
-          <li><span>Запись</span><span>Форма заявки или ваша онлайн-запись (например, YCLIENTS)</span></li>
-          <li><span>Срок</span><span>Один вечер до первой версии</span></li>
-          <li><span>Стиль</span><span>Нежный минимализм, удобно с телефона</span></li>
-        </ul>
-        <div><span class="tag">Адаптив</span><span class="tag">Онлайн-запись</span><span class="tag">Прайс</span><span class="tag">Мастера</span></div>
-        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:24px">
-          <a class="btn" href="cases/mindal/index.html" target="_blank" rel="noopener">Открыть сайт</a>
-          <a class="btn line" href="#svyaz">Хочу такой же</a>
-        </div>
-      </div>
-    </div>
-
-    <div class="sec-head fade" style="margin-top:clamp(60px,8vw,100px)">
-      <div class="eyebrow">Концепт</div>
-      <h2>Концепт 03 — йога-студия <span class="scr">«Лайм»</span></h2>
-      <p class="lead">Демо-проект: студия вымышленная. Яркий и свежий сайт для студии йоги, фитнеса или танцев, с расписанием, ценами и записью на первое занятие.</p>
-    </div>
-
-    <div class="case">
-      <a class="case-shot glass fade" href="cases/yoga/index.html" target="_blank" rel="noopener" style="display:block;text-decoration:none" title="Открыть сайт">
-        <div class="bar"><i></i><i></i><i></i><span>йога-студия «Лайм»</span></div>
-        <img src="img/case-yoga.jpg" alt="Демо-сайт йога-студии Лайм">
-        <div class="enter">Открыть концепт →</div>
-      </a>
-      <div class="fade">
-        <h3>Для кого такой сайт</h3>
-        <p class="lead" style="margin-top:14px">Студии йоги, пилатеса, танцев, фитнес-залы. Человек выбирает направление, смотрит расписание на нужный день и сразу записывается на пробное.</p>
-        <ul class="case-meta">
-          <li><span>Что внутри</span><span>Направления, расписание по дням, цены, залы, отзывы, запись</span></li>
-          <li><span>Фишка</span><span>Живое расписание: переключение дней без перезагрузки</span></li>
-          <li><span>Срок</span><span>Один вечер до первой версии</span></li>
-          <li><span>Стиль</span><span>Свежий: глубокий зелёный, мята и лайм</span></li>
-        </ul>
-        <div><span class="tag">Адаптив</span><span class="tag">Расписание</span><span class="tag">Абонементы</span><span class="tag">Запись</span></div>
-        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:24px">
-          <a class="btn" href="cases/yoga/index.html" target="_blank" rel="noopener">Открыть сайт</a>
-          <a class="btn line" href="#svyaz">Хочу такой же</a>
-        </div>
-      </div>
-    </div>
-
-    <div class="sec-head fade" style="margin-top:clamp(60px,8vw,100px)">
-      <div class="eyebrow">Концепт</div>
-      <h2>Концепт 04 — каркасные дома <span class="scr">«Лето рядом»</span></h2>
-      <p class="lead">Демо-проект: компания вымышленная. Крутите страницу, и дом строится у вас на глазах: от пустого участка до вечера с огнями в окнах.</p>
-    </div>
-
-    <div class="case">
-      <a class="case-shot glass fade" href="cases/karkas/index.html" target="_blank" rel="noopener" style="display:block;text-decoration:none" title="Открыть сайт">
-        <div class="bar"><i></i><i></i><i></i><span>каркасные дома «Лето рядом»</span></div>
-        <img src="img/case-karkas.jpg" alt="Демо-сайт каркасных домов Лето рядом: готовый дом вечером">
-        <div class="enter">Открыть концепт →</div>
-      </a>
-      <div class="fade">
-        <h3>Для кого такой сайт</h3>
-        <p class="lead" style="margin-top:14px">Строители домов и бань, производители модульных домов, ремонтные бригады. Покупатель видит, за что платит на каждом этапе, и сам считает цену своего дома.</p>
-        <ul class="case-meta">
-          <li><span>Что внутри</span><span>Сборка дома по этапам, комплектации, калькулятор, проекты, вопросы, заявка</span></li>
-          <li><span>Фишка</span><span>Видео сборки идёт за прокруткой, выноски показывают сваи, каркас и утеплитель</span></li>
-          <li><span>Видео</span><span>Кадры и таймлапс стройки сгенерированы под проект</span></li>
-          <li><span>Стиль</span><span>Крупные узкие заголовки, стеклянные плашки, день и ночь</span></li>
-        </ul>
-        <div><span class="tag">Адаптив</span><span class="tag">Видео по прокрутке</span><span class="tag">Калькулятор</span><span class="tag">День / ночь</span></div>
-        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:24px">
-          <a class="btn" href="cases/karkas/index.html" target="_blank" rel="noopener">Открыть сайт</a>
-          <a class="btn line" href="#svyaz">Хочу такой же</a>
-        </div>
-      </div>
-    </div>
-
-    <div class="soon glass fade">
-      Здесь появятся следующие работы. Хотите, чтобы следующей была ваша? Сейчас я беру проекты по стартовой цене в обмен на разрешение показать результат в портфолио.
-    </div>
+      <figcaption><b>Серия 02 · «Лежанка»</b><span>24 секунды</span></figcaption>
+    </figure>
   </div>
 </section>
 
-<!-- ЦЕНЫ -->
-<section id="ceny">
-  <div class="wrap">
-    <div class="sec-head fade">
-      <div class="eyebrow">Цены</div>
-      <h2>Прозрачно, без<br><span class="scr">рассчитаем индивидуально</span></h2>
+<!-- 4. УСЛОВИЯ: цены и шаги перенесены со старого сайта без изменений -->
+<section class="block frame" id="terms" aria-labelledby="terms-title">
+  <div class="block-head">
+    <h2 id="terms-title">Условия</h2>
+    <p class="note">Работаю официально, ИП, по&nbsp;оферте.</p>
+  </div>
+
+  <div class="price">
+    <div class="price-main">
+      <p class="price-kind">Сайт под ключ</p>
+      <p class="price-num">от 15&nbsp;000&nbsp;<span>₽</span></p>
+      <p class="price-term">Срок 3–5 дней. Предоплата 50&nbsp;%.</p>
+      <ul class="price-incl">
+        <li>Дизайн под ваш бизнес</li>
+        <li>До 5 экранов: обложка, услуги или товары, работы, отзывы, контакты</li>
+        <li>Тексты беру на себя</li>
+        <li>Форма заявки или кнопка записи</li>
+        <li>Корректно на телефоне, планшете и компьютере</li>
+        <li>Публикация в интернете и передача всех файлов вам</li>
+        <li>Две правки после сдачи бесплатно</li>
+      </ul>
     </div>
-    <div class="price-grid">
-      <div class="price-main fade">
-        <div class="eyebrow">Сайт под ключ</div>
-        <div class="num">от 15 000 <em>₽</em></div>
-        <div class="term">Срок 3–5 дней. Предоплата 50 %.</div>
-        <ul class="incl">
-          <li>Структура и тексты: беру на себя, вы не пишете ничего</li>
-          <li>До 5 экранов: обложка, товары, отзывы, вопросы, контакты</li>
-          <li>Каталог до 10 товаров с фото и описанием</li>
-          <li>Форма заказа: имя, телефон, адрес доставки</li>
-          <li>Корректно на телефоне, планшете и компьютере</li>
-          <li>Публикация в интернете и передача всех файлов вам</li>
-          <li>Две правки после сдачи бесплатно</li>
-        </ul>
-      </div>
-      <div class="extra-box glass fade">
-        <h3 style="margin-bottom:16px">Дополнительно</h3>
-        <ul class="extra">
-          <li><span>Подключение приёма оплаты картой и СБП</span><b>5 000 ₽</b></li>
-          <li><span>Оферта и политика конфиденциальности</span><b>3 000 ₽</b></li>
-          <li><span>Свой домен: подбор, покупка, настройка</span><b>2 000 ₽ + домен</b></li>
-          <li><span>Каждые следующие 10 товаров</span><b>3 000 ₽</b></li>
-          <li><span>Подключение аналитики и целей</span><b>2 500 ₽</b></li>
-          <li><span>Правки после сдачи, за час работы</span><b>1 500 ₽</b></li>
-        </ul>
-        <p class="price-note">Хостинг для простого сайта бесплатный. Домен оплачивается напрямую регистратору, обычно от 200 до 1 500 ₽ в год.</p>
-      </div>
+    <div class="price-main price-toons">
+      <p class="price-kind"><span class="nw">3D-мультики</span> для бизнеса</p>
+      <p class="price-num">от 5&nbsp;000&nbsp;<span>₽</span></p>
+      <ul class="price-list">
+        <li><span>Рилс с <span class="nw">3D-персонажем</span></span><b>от 5&nbsp;000&nbsp;₽</b></li>
+        <li><span>Маскот (персонаж вашего бизнеса)</span><b>от 7&nbsp;000&nbsp;₽</b></li>
+        <li><span>Пакет рилсов на месяц</span><b>от 20&nbsp;000&nbsp;₽</b></li>
+      </ul>
+    </div>
+    <div class="price-extra">
+      <h3>Дополнительно</h3>
+      <ul>
+        <li><span>Подключение приёма оплаты картой и СБП</span><b>5&nbsp;000&nbsp;₽</b></li>
+        <li><span>Оферта и политика конфиденциальности</span><b>3&nbsp;000&nbsp;₽</b></li>
+        <li><span>Свой домен: подбор, покупка, настройка</span><b>2&nbsp;000&nbsp;₽ + стоимость домена</b></li>
+        <li><span>Подключение аналитики</span><b>2&nbsp;500&nbsp;₽</b></li>
+        <li><span>Каталог товаров для магазина</span><b>от 3&nbsp;000&nbsp;₽</b></li>
+        <li><span>Правки после сдачи</span><b>1&nbsp;500&nbsp;₽ за час работы</b></li>
+      </ul>
+      <p class="price-note">Хостинг для простого сайта бесплатный. Домен оплачивается напрямую регистратору, обычно от 200 до 1&nbsp;500&nbsp;₽ в год.</p>
     </div>
   </div>
+
+  <h3 class="steps-title">Четыре шага, <span class="thin">без брифов на 20 страниц</span></h3>
+  <ol class="steps">
+    <li><h4>Разговор</h4><p>15 минут голосом или перепиской. Что продаёте, кому, откуда пойдут люди. Задачу формулирую я.</p></li>
+    <li><h4>Материалы</h4><p>Присылаете фото товара, цены и реквизиты. Тексты писать не надо, это моя часть.</p></li>
+    <li><h4>Первая версия</h4><p>Через 3–5 дней открываете ссылку и смотрите живой сайт, а не картинку макета.</p></li>
+    <li><h4>Запуск</h4><p>Публикую, подключаю оплату, отдаю все файлы и доступы. Сайт ваш, без подписок.</p></li>
+  </ol>
 </section>
 
-<!-- КАК РАБОТАЕМ -->
-<section id="kak">
-  <div class="wrap">
-    <div class="sec-head fade">
-      <div class="eyebrow">Как работаем</div>
-      <h2>Четыре шага,<br>без <span class="scr">брифов на 20 страниц</span></h2>
-    </div>
-    <div class="steps">
-      <div class="step glass fade"><b>ШАГ 01</b><h3>Разговор</h3><p>15 минут голосом или перепиской. Что продаёте, кому, откуда пойдут люди. Задачу формулирую я.</p></div>
-      <div class="step glass fade"><b>ШАГ 02</b><h3>Материалы</h3><p>Присылаете фото товара, цены и реквизиты. Тексты писать не надо, это моя часть.</p></div>
-      <div class="step glass fade"><b>ШАГ 03</b><h3>Первая версия</h3><p>Через 3–5 дней открываете ссылку и смотрите живой сайт, а не картинку макета.</p></div>
-      <div class="step glass fade"><b>ШАГ 04</b><h3>Запуск</h3><p>Публикую, подключаю оплату, отдаю все файлы и доступы. Сайт ваш, без подписок.</p></div>
-    </div>
+<!-- 5. КОНТАКТ -->
+<section class="contact" id="contact" aria-labelledby="contact-title">
+  <div class="contact-text">
+    <h2 id="contact-title">Написать Маше</h2>
+    <p class="lead">Один канал связи: Telegram. Отвечаю сама.</p>
+    <a class="btn btn-big" href="https://t.me/budra96" target="_blank" rel="noopener">t.me/budra96 <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15 15 5M7 5h8v8"/></svg></a>
   </div>
+  <figure class="contact-photo">
+    <img src="img/masha-foto.webp" width="392" height="1100" loading="lazy" decoding="async"
+         alt="Мария Будревич в полный рост: чёрная кожаная куртка, тёмные очки">
+    <figcaption>Это я, отвечаю лично</figcaption>
+  </figure>
 </section>
 
-<!-- ВОПРОСЫ -->
-<section id="voprosy">
-  <div class="wrap">
-    <div class="sec-head fade">
-      <div class="eyebrow">Вопросы</div>
-      <h2>Что спрашивают<br><span class="scr">чаще всего</span></h2>
-    </div>
-    <div class="faq glass fade">
-      <details open>
-        <summary>Почему так дёшево по сравнению со студиями?</summary>
-        <p>Потому что я не содержу офис и не держу штат из пяти человек на один лендинг. Я работаю с ИИ как с командой разработки: вёрстка и сборка занимают часы, а не недели. Экономия идёт вам в цену, а не мне в маржу.</p>
-      </details>
-      <details>
-        <summary>Сайт останется у меня, если мы разойдёмся?</summary>
-        <p>Да. Отдаю все файлы и доступы, никаких подписок и абонентской платы. Сайт можно перенести к любому другому подрядчику или вести самому.</p>
-      </details>
-      <details>
-        <summary>Я не разбираюсь в доменах и хостингах</summary>
-        <p>Это моя часть работы. Вы получаете рабочую ссылку, которую можно сразу дать клиентам. Разбираться в технике вам не нужно.</p>
-      </details>
-      <details>
-        <summary>Можно принимать оплату прямо на сайте?</summary>
-        <p>Да. Подключаю платёжный сервис: карты любых банков, СБП, рассрочка. Деньги приходят вам напрямую, я к ним доступа не имею. Нужно ваше ИП или самозанятость.</p>
-      </details>
-      <details>
-        <summary>А если мне не понравится результат?</summary>
-        <p>Первую версию вы видите живой, по ссылке, а не в виде макета. Две правки после сдачи входят в стоимость. Если после разговора станет понятно, что задача не моя, я скажу об этом до предоплаты, а не после.</p>
-      </details>
-      <details>
-        <summary>Сколько кейсов в портфолио?</summary>
-        <p>Один настоящий кейс (мой магазин «Будра») и три концепта: для студии маникюра, йога-студии и строителей каркасных домов, и я честно подписываю, где что. Я не буду делать вид, что за мной сто проектов. Поэтому и цена стартовая: сейчас мне важнее набрать сильные кейсы и отзывы, чем заработать на первых клиентах.</p>
-      </details>
-    </div>
-  </div>
-</section>
+</main>
 
-<!-- СВЯЗЬ -->
-<section class="cta" id="svyaz">
-  <div class="wrap">
-    <div class="cta-box fade">
-      <div class="eyebrow">Связаться</div>
-      <h2>Расскажите,<br>что <span class="scr">продаёте</span></h2>
-      <p class="lead">Напишите пару слов о товаре и о том, откуда идут люди. Отвечу, скажу честно, нужен ли вам сайт вообще, и сколько это будет стоить в вашем случае.</p>
-      <div class="cta-actions">
-        <a class="btn" data-tg href="#">Написать в Telegram</a>
-      </div>
-    </div>
-  </div>
-</section>
-
+<!-- 6. ПОДВАЛ -->
 <footer>
-  <div class="wrap">
-    <div class="foot">
-      <div style="max-width:34ch">
-        <a class="plate" href="#top" style="display:inline-flex;margin-bottom:16px"><img src="img/logo.png" alt=""><b>budra<i>.ai</i></b></a>
-        <p>Сайты для селлеров и малого бизнеса. Свой сайт вместо чужой полки.</p>
-      </div>
-      <div>
-        <h4>Разделы</h4>
-        <ul>
-          <li><a href="#kejsy">Кейсы</a></li>
-          <li><a href="#ceny">Цены</a></li>
-          <li><a href="#kak">Как работаем</a></li>
-          <li><a href="#voprosy">Вопросы</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>Связаться</h4>
-        <ul>
-          <li><a data-tg href="#">Telegram</a></li>
-          <li><a href="mailto:mbudrevich@bk.ru">mbudrevich@bk.ru</a></li>
-        </ul>
-      </div>
+  <div class="foot">
+    <div>
+      <b>ИП Будревич Мария Васильевна</b><br>
+      <span>ОГРНИП 324774600647316. Работаю официально, по оферте.</span>
     </div>
-    <div class="legal">
-      ИП Будревич Мария Васильевна · ОГРНИП 324774600647316<br>
-      Информация на сайте не является публичной офертой. © 2026 budra.ai
+    <div>
+      <b>Документы</b>
+      <ul>
+        <li><a href="cases/dokumenty/politika.html">Шаблон политики для сайтов клиентов</a></li>
+        <li><a href="cases/dokumenty/soglasie.html">Шаблон согласия на обработку данных</a></li>
+      </ul>
+    </div>
+    <div>
+      <b>Связь</b>
+      <ul>
+        <li><a href="https://t.me/budra96" target="_blank" rel="noopener">Telegram: budra96</a></li>
+      </ul>
     </div>
   </div>
+  <div class="foot-name" aria-hidden="true">budra.ai</div>
+  <p class="legal">Информация на сайте не является публичной офертой. © 2026 budra.ai</p>
 </footer>
 
-<script src="vendor/three.min.js"></script>
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
 <script>
-/* =====================================================================
-   МАША, МЕНЯТЬ ТОЛЬКО ЗДЕСЬ
-   Впиши свой ник в Telegram без собачки. Например: budra_ai
-   ===================================================================== */
-var TELEGRAM = 'budra96';
-/* ===================================================================== */
-
+/* плавная прокрутка (Lenis) + переходы по меню. Анимации секций добавляются на следующих шагах. */
 (function(){
-  var url = (TELEGRAM && TELEGRAM !== 'ЗАМЕНИ') ? 'https://t.me/' + TELEGRAM.replace('@','') : 'mailto:mbudrevich@bk.ru';
-  document.querySelectorAll('[data-tg]').forEach(function(a){
-    a.setAttribute('href', url);
-    if (url.indexOf('http') === 0) a.setAttribute('target','_blank');
-  });
-})();
-
-if (!window.matchMedia('(pointer:fine)').matches){
-  var hintEl = document.getElementById('hint');
-  if (hintEl) hintEl.textContent = 'нажми «посмотреть работу»';
-}
-
-var burger = document.getElementById('burger'), menu = document.getElementById('menu');
-burger.addEventListener('click', function(){ menu.classList.toggle('open'); });
-menu.addEventListener('click', function(e){ if (e.target.tagName === 'A') menu.classList.remove('open'); });
-
-/* =====================  3D СЦЕНА: тоннель системы  ===================== */
-function shouldRender3D(){
-  var c = document.createElement('canvas');
-  var gl = c.getContext('webgl2') || c.getContext('webgl');
-  if (!gl) return false;
-  if (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) return false;
-  if (navigator.connection && navigator.connection.saveData) return false;
-  return true;
-}
-
-var HERO = (function(){
-  if (typeof THREE === 'undefined' || !shouldRender3D()) return null;
-
-  var host = document.getElementById('scene');
-  var isMobile = window.matchMedia('(max-width: 767px)').matches;
-  var reduced  = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  var renderer = new THREE.WebGLRenderer({antialias: !isMobile, alpha: true, powerPreference:'high-performance'});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
-  renderer.outputEncoding = THREE.sRGBEncoding;
-  host.appendChild(renderer.domElement);
-
-  var scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x24242B, 0.052);
-
-  var camera = new THREE.PerspectiveCamera(52, window.innerWidth/window.innerHeight, 0.1, 120);
-  camera.position.set(0, 0, 8);
-
-  var disposables = [];
-  function keep(){ for (var i=0;i<arguments.length;i++) disposables.push(arguments[i]); }
-
-  scene.add(new THREE.AmbientLight(0xFFFFFF, 0.42));
-  var key = new THREE.DirectionalLight(0xFFF2F8, 1.5); key.position.set(3, 4, 6); scene.add(key);
-  var pinkL = new THREE.PointLight(0xFF4FA8, 3.4, 30); scene.add(pinkL);
-  var vioL  = new THREE.PointLight(0x8B6BFF, 2.8, 30); scene.add(vioL);
-
-  /* тоннель из светящихся колец: «мы внутри системы» */
-  var RINGS = isMobile ? 10 : 18, GAP = 4.2, DEPTH = RINGS * GAP;
-  var ringGeo = new THREE.TorusGeometry(4.6, 0.035, 8, isMobile ? 48 : 96);
-  keep(ringGeo);
-  var rings = [];
-  for (var i = 0; i < RINGS; i++){
-    var mat = new THREE.MeshBasicMaterial({
-      color: i % 3 === 0 ? 0xFF4FA8 : (i % 3 === 1 ? 0x8B6BFF : 0xFFFFFF),
-      transparent: true, opacity: 0.34
-    });
-    keep(mat);
-    var r = new THREE.Mesh(ringGeo, mat);
-    r.position.set(0, 0, -i * GAP);
-    r.rotation.z = i * 0.22;
-    r.userData = {base: -i * GAP, ph: i * 0.6};
-    scene.add(r); rings.push(r);
-  }
-
-  /* пылинки данных */
-  var dustGeo = new THREE.BufferGeometry();
-  var N = isMobile ? 260 : 620, pos = new Float32Array(N*3);
-  for (var d = 0; d < N; d++){
-    pos[d*3]   = (Math.random()-0.5) * 16;
-    pos[d*3+1] = (Math.random()-0.5) * 12;
-    pos[d*3+2] = -Math.random() * DEPTH;
-  }
-  dustGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  var dustMat = new THREE.PointsMaterial({color:0xFFC7E4, size:0.055, transparent:true, opacity:0.65, sizeAttenuation:true});
-  keep(dustGeo, dustMat);
-  var dust = new THREE.Points(dustGeo, dustMat);
-  scene.add(dust);
-
-  /* стеклянные шары рядом с котом */
-  var orbs = [], COLORS = [0xFF4FA8, 0x8B6BFF, 0xFFFFFF, 0xFF8ECB];
-  var orbGeo = new THREE.SphereGeometry(1, isMobile ? 14 : 24, isMobile ? 10 : 18);
-  keep(orbGeo);
-  for (var o = 0; o < (isMobile ? 10 : 20); o++){
-    var om = new THREE.MeshStandardMaterial({
-      color: COLORS[o % COLORS.length], roughness: 0.18, metalness: 0.15,
-      transparent: true, opacity: 0.34 + Math.random()*0.34
-    });
-    keep(om);
-    var mesh = new THREE.Mesh(orbGeo, om);
-    var s = 0.09 + Math.random()*0.3;
-    mesh.scale.setScalar(s);
-    mesh.position.set((Math.random()-0.5)*13, (Math.random()-0.5)*8, 1 - Math.random()*14);
-    mesh.userData = {sp:0.2 + Math.random()*0.45, ph:Math.random()*6.28, x:mesh.position.x, y:mesh.position.y};
-    scene.add(mesh); orbs.push(mesh);
-  }
-
-  var mx = 0, my = 0, tx = 0, ty = 0;
-  if (window.matchMedia('(pointer:fine)').matches){
-    window.addEventListener('mousemove', function(e){
-      tx = e.clientX/window.innerWidth - 0.5;
-      ty = e.clientY/window.innerHeight - 0.5;
-    }, {passive:true});
-  }
-
-
-  /* положение камеры: базовое + скролл + нырок */
-  var flyBase = 8, flyScroll = 0, flyDive = 0, flyDiveTarget = 0, diving = false;
-
-  function dive(){
-    if (diving) return; diving = true;
-    document.body.classList.add('diving');
-    flyDiveTarget = -13;
-    setTimeout(function(){ scrollToId('kejsy'); }, 620);
-    setTimeout(function(){ document.body.classList.remove('diving'); flyDiveTarget = 0; diving = false; }, 1800);
-  }
-  var diveBtn = document.getElementById('dive');
-  if (diveBtn) diveBtn.addEventListener('click', dive);
-
-  var clock = new THREE.Clock(), raf = null;
-  function loop(){
-    raf = requestAnimationFrame(loop);
-    var t = clock.getElapsedTime();
-
-    mx += (tx - mx) * 0.055;  my += (ty - my) * 0.055;
-    flyDive += (flyDiveTarget - flyDive) * 0.055;
-
-    if (!reduced){
-      rings.forEach(function(r, i){
-        r.rotation.z += 0.0012 + i*0.00004;
-        r.material.opacity = 0.20 + Math.abs(Math.sin(t*0.4 + r.userData.ph)) * 0.30;
-      });
-      dust.rotation.z = t * 0.012;
-      orbs.forEach(function(m){
-        m.position.y = m.userData.y + Math.sin(t*m.userData.sp + m.userData.ph) * 0.6;
-        m.position.x = m.userData.x + Math.cos(t*m.userData.sp*0.7 + m.userData.ph) * 0.35;
-      });
-    }
-
-    camera.position.z = flyBase + flyDive - flyScroll;
-    camera.position.x = mx * 0.9;
-    camera.position.y = -my * 0.55;
-    camera.lookAt(0, 0, camera.position.z - 6);
-
-
-    pinkL.position.set(-5 + Math.sin(t*0.6)*1.6, 1.4, camera.position.z - 3);
-    vioL.position.set(5, -1.6 + Math.cos(t*0.5)*1.4, camera.position.z - 5);
-
-    renderer.render(scene, camera);
-  }
-  loop();
-
-  function resize(){
-    isMobile = window.matchMedia('(max-width: 767px)').matches;
-    camera.aspect = window.innerWidth/window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
-  }
-  window.addEventListener('resize', resize);
-
-  return {
-    setScroll: function(v){ flyScroll = v; },
-    dive: dive,
-    destroy: function(){
-      if (raf) cancelAnimationFrame(raf);
-      window.removeEventListener('resize', resize);
-      disposables.forEach(function(d){ d.dispose && d.dispose(); });
-      scene.clear(); renderer.dispose(); renderer.forceContextLoss();
-    }
-  };
-})();
-
-/* =====================  КОТ СЛЕДИТ ЗА КУРСОРОМ  =====================
-   Отдельно от 3D-сцены: работает даже там, где WebGL выключен. */
-(function(){
-  var el = document.getElementById('cat3d');
-  if (!el) return;
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var fine    = window.matchMedia('(pointer:fine)').matches;
-  var tx = 0, ty = 0, mx = 0, my = 0, t0 = performance.now();
+  var lenis = null;
+  /* navigator.webdriver: в автоматической проверке Lenis выключен, иначе робот не может пролистать страницу */
+  /* Почему было рывками: Lenis крутился в своём цикле кадров, GSAP в своём (то совпадали, то расходились на кадр),
+     и плавность была двойной: Lenis тянул каждый жест 1,05 с, потом сцена догоняла ещё 0,8 с.
+     Теперь Lenis идёт от часов GSAP (один цикл), догоняет прокрутку мягко (lerp) одинаково для колеса и тачпада,
+     а сцены догоняют быстрее (scrub 0,6). */
+  var hasGsap = typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined';
+  if (hasGsap) gsap.registerPlugin(ScrollTrigger);
+  if (typeof Lenis !== 'undefined' && !reduced && !navigator.webdriver){
+    lenis = new Lenis({lerp:.1, smoothWheel:true, wheelMultiplier:1, syncTouch:false, autoRaf:false});
+    if (hasGsap){
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add(function(time){ lenis.raf(time * 1000); });
+      gsap.ticker.lagSmoothing(0);
+    } else {
+      (function raf(t){ lenis.raf(t); requestAnimationFrame(raf); })(0);
+    }
+  }
+  /* Живой кот. Оставляем один источник:
+     телефон (до 768px) → H.264 на цвете фона страницы, без прозрачности (на iPhone HEVC с альфой ненадёжен);
+     Safari на компьютере и iPad → HEVC с альфой (.mov); остальные браузеры → WebM VP9 с альфой.
+     Играет только пока первый экран виден; если автозапуск не разрешён (энергосбережение) или включено
+     «уменьшить движение», остаётся постер. */
+  var catVideo = document.querySelector('#hero-cat .cat-live');
+  if (catVideo && !reduced){
+    var ua = navigator.userAgent;
+    var apple = /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ||
+                (/Safari\//.test(ua) && !/Chrome|Chromium|CriOS|FxiOS|EdgiOS|Edg\/|OPR\/|Android/.test(ua));
+    var phone = window.matchMedia('(max-width:768px)').matches;
+    var keep = phone ? 'phone' : (apple ? 'hevc' : 'vp9');
+    catVideo.querySelectorAll('source').forEach(function(src){
+      if (src.dataset.alpha !== keep) src.remove();
+    });
+    if (phone && catVideo.dataset.phonePoster) catVideo.poster = catVideo.dataset.phonePoster;
+    // autoplay ставим только здесь, после выбора источника: иначе браузер успел бы начать грузить чужой формат
+    catVideo.preload = 'auto';
+    catVideo.autoplay = true;
+    catVideo.load();
+    var tryPlay = function(){ var p = catVideo.play(); if (p && p.catch) p.catch(function(){}); };
+    if ('IntersectionObserver' in window){
+      new IntersectionObserver(function(es){
+        es.forEach(function(e){ if (e.isIntersecting) tryPlay(); else catVideo.pause(); });
+      }).observe(document.getElementById('hero-cat'));
+    } else tryPlay();
+  }
 
-  if (fine){
+  /* появление первого экрана: надпись выезжает из-под маски, потом текст, чипсы и кнопки.
+     Без скриптов и при «уменьшить движение» всё просто стоит на месте. */
+  if (typeof gsap !== 'undefined' && !reduced){
+    var wide = window.matchMedia('(min-width:901px)').matches;
+    var tl = gsap.timeline({defaults:{ease:'power3.out'}});
+    tl.from('.giant-line', {yPercent:108, duration:1.15, ease:'expo.out'}, 0.1)
+      .from('#hero-cat .cat-live', {yPercent:6, opacity:0, duration:1.1, ease:'power3.out'}, 0.3)
+      .from('.hero .lead', {y:22, opacity:0, duration:.7}, 0.45)
+      .from('.chip', {scale:.5, opacity:0, duration:.6, ease:'back.out(2)', stagger:.09}, 0.6)
+      .from('.pills li', wide ? {x:28, opacity:0, duration:.6, stagger:.07} : {y:18, opacity:0, duration:.6, stagger:.06}, 0.6)
+      .from('.logo', {scale:.6, opacity:0, duration:.6, ease:'back.out(1.8)'}, 0.3);
+  }
+
+  /* Параллакс от мыши: буквы и чипсы двигаются с разной амплитудой (8px и 14px). Кот за курсором не следит:
+     он живое видео по кругу. Только мышь (на телефоне и планшете выключено) и только без «уменьшить движение». */
+  var finePointer = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+  if (typeof gsap !== 'undefined' && !reduced && finePointer){
+    var mk = function(sel, amp){
+      var el = document.querySelector(sel); if (!el) return null;
+      return {amp:amp, x:gsap.quickTo(el, 'x', {duration:.9, ease:'power3'}), y:gsap.quickTo(el, 'y', {duration:.9, ease:'power3'})};
+    };
+    var layers = [mk('.giant-mask', 8), mk('.chips', 14)].filter(Boolean);
+    var hero = document.querySelector('.hero');
+    var lastX = window.innerWidth / 2, lastY = window.innerHeight / 2;
+    var aim = function(nx, ny){
+      layers.forEach(function(l){ l.x(-nx * l.amp * 2); l.y(-ny * l.amp * 2); });
+    };
     window.addEventListener('mousemove', function(e){
-      tx = e.clientX / window.innerWidth  - 0.5;
-      ty = e.clientY / window.innerHeight - 0.5;
+      lastX = e.clientX; lastY = e.clientY;
+      if (hero.getBoundingClientRect().bottom < 0) return; // первый экран уже ушёл: не считаем
+      aim(e.clientX / window.innerWidth - .5, e.clientY / window.innerHeight - .5);
     }, {passive:true});
-  } else {
-    // на телефоне кот качается сам и слегка наклоняется при наклоне устройства
-    window.addEventListener('deviceorientation', function(e){
-      if (e.gamma == null) return;
-      tx = Math.max(-0.5, Math.min(0.5, e.gamma / 60));
-      ty = Math.max(-0.5, Math.min(0.5, ((e.beta || 45) - 45) / 70));
-    }, {passive:true});
+    document.documentElement.addEventListener('mouseleave', function(){
+      lastX = window.innerWidth / 2; lastY = window.innerHeight / 2; aim(0, 0);
+    });
   }
 
-  // живой ролик с прозрачным фоном; если браузер его не тянет — остаётся картинка
-  var vid = document.getElementById('catvid');
-  if (vid){
-    vid.addEventListener('playing', function(){ el.classList.add('playing'); });
-    vid.addEventListener('error',   function(){ el.classList.remove('playing'); });
-    var pp = vid.play(); if (pp && pp.catch) pp.catch(function(){});
+  /* Сцены первого экрана. Одна timeline, привязанная к прокрутке (scrub), первый экран закреплён.
+     Сцена 2: «камера летит вглубь». Текст и кнопки расходятся, буквы и кот растут и уходят за края,
+     из глубины (маленькая, размытая) выходит Маша и становится резкой, рядом появляется подпись.
+     Разные слои у одного элемента не мешают друг другу: прокрутка двигает обёртки (.giant, #hero-cat),
+     мышь двигает то, что внутри (.giant-mask, картинку кота).
+     Телефон, низкое окно и «уменьшить движение»: без закрепления и без размытия, блок просто
+     проявляется с лёгким увеличением, когда до него долистали. */
+  if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined'){
+    var heroEl = document.querySelector('.hero');
+    var scenes = gsap.matchMedia();
+    scenes.add('(min-width:901px) and (min-height:600px) and (prefers-reduced-motion:no-preference)', function(){
+      heroEl.classList.add('is-scenes');
+      var st = gsap.timeline({defaults:{ease:'none'},
+        scrollTrigger:{trigger:heroEl, pin:true, scrub:.6, start:'top top', end:'+=280%',
+          invalidateOnRefresh:true}});
+      st.to('.hero-facts', {autoAlpha:0, x:-70, duration:.2, ease:'power1.in'}, 0)
+        .to('.pills', {autoAlpha:0, x:70, duration:.2, ease:'power1.in'}, 0)
+        .to('.giant', {scale:5.5, transformOrigin:'50% 55%', duration:.62, ease:'power2.in'}, 0)
+        .to('.giant', {autoAlpha:0, duration:.22, ease:'power1.in'}, .22)
+        // кот не становится полупрозрачным, пока за ним чёрные буквы (иначе он «темнеет»):
+        // только растёт и размывается, а тает в самом конце, когда букв уже нет
+        .to('#hero-cat', {scale:3.4, transformOrigin:'50% 30%', duration:.5, ease:'power2.in'}, 0)
+        .fromTo('#hero-cat', {filter:'blur(0px)'}, {filter:'blur(16px)', duration:.5, ease:'power2.in'}, 0)
+        .to('#hero-cat', {autoAlpha:0, duration:.12}, .44)
+        .fromTo('.scene2-masha', {scale:.16, filter:'blur(18px)'},
+          {scale:1, filter:'blur(0px)', transformOrigin:'50% 55%', duration:.56, ease:'power2.out'}, .36)
+        .fromTo('.scene2-masha', {autoAlpha:0}, {autoAlpha:1, duration:.16}, .36)
+        .fromTo('.scene2-text', {autoAlpha:0, x:60}, {autoAlpha:1, x:0, duration:.24, ease:'power2.out'}, .7)
+        .to({}, {duration:.08});
+
+      /* Сцена 3. Ноутбук нарисован в натуральную величину окна (экран закрывает окно целиком),
+         здесь он уменьшен и стоит справа внизу. Начало координат у ноутбука в левом верхнем углу,
+         поэтому точка p на нём оказывается в (x + scale * p). Размеры берём из вёрстки (offset*),
+         на них не влияют transform, и пересчитываем при каждом изменении окна. */
+      var lap = document.querySelector('.laptop'), scr = document.querySelector('.laptop-screen');
+      var geo = function(){
+        var vw = window.innerWidth, vh = window.innerHeight;
+        var m = parseFloat(getComputedStyle(document.querySelector('.scene2')).paddingRight) || 24;
+        var L = lap.offsetWidth, H = lap.offsetHeight;            // крышка и высота всего ноутбука
+        var sx = scr.offsetLeft, sy = scr.offsetTop, sw = scr.offsetWidth, sh = scr.offsetHeight;
+        var s0 = Math.min(vw * .36, vh * .56) / L;                  // ширина крышки в покое
+        var full = s0 * L * 1.0985;                                 // с передней кромкой, она шире крышки
+        var cx0 = vw - m - full / 2 - vw * .02;
+        var s1 = Math.max(vw / sw, vh / sh) * 1.01;                 // экран закрывает окно с запасом
+        return {s0:s0, x0:cx0 - s0 * L / 2, y0:vh * .93 - s0 * H, xIn:vw + s0 * L * .1,
+                s1:s1, x1:vw / 2 - s1 * (sx + sw / 2), y1:vh / 2 - s1 * (sy + sh / 2)};
+      };
+      // ноутбук выезжает справа и встаёт рядом с Машей
+      st.set(lap, {autoAlpha:1}, 1.02)
+        .fromTo(lap, {x:function(){ return geo().xIn; }, y:function(){ return geo().y0; }, scale:function(){ return geo().s0; }},
+          {x:function(){ return geo().x0; }, y:function(){ return geo().y0; }, scale:function(){ return geo().s0; },
+           duration:.34, ease:'power3.out', immediateRender:false}, 1.02)
+        // пауза: ноутбук стоит рядом с Машей
+        .fromTo('.scene2-hint', {autoAlpha:0, y:14}, {autoAlpha:1, y:0, duration:.2, ease:'power2.out'}, 1.14)
+        .to({}, {duration:.3}, 1.36)
+        // подпись уходит влево и тает ДО нырка: ноутбук начинает расти, когда текста уже почти нет
+        .to('.scene2-text', {x:function(){ return -window.innerWidth * .12; }, autoAlpha:0, duration:.2, ease:'power2.in'}, 1.5)
+        // «нырок»: ноутбук растёт, пока экран не заполнит окно; Маша уходит влево за край
+        .to(lap, {x:function(){ return geo().x1; }, y:function(){ return geo().y1; }, scale:function(){ return geo().s1; },
+          duration:.72, ease:'power1.inOut'}, 1.66)
+        .to('.scene2-masha', {xPercent:-190, scale:1.3, duration:.56, ease:'power1.in'}, 1.66)
+        // строка браузера уходит в начале нырка, в конце в углу появляется номер работы
+        .to('.laptop-bar', {autoAlpha:0, duration:.24}, 1.7)
+        .fromTo('.scene3-tag', {autoAlpha:0, y:10}, {autoAlpha:1, y:0, duration:.14, ease:'power2.out'}, 2.24)
+        // экран заполнил окно; дальше закрепление снимается, экран уезжает вверх, снизу въезжает лента работ
+        .to({}, {duration:.08});
+      return function(){ heroEl.classList.remove('is-scenes'); };
+    });
+    scenes.add('(max-width:900px), (max-height:599px), (prefers-reduced-motion:reduce)', function(){
+      gsap.from('.scene2-text', {autoAlpha:0, scale:.96, transformOrigin:'0% 50%', duration:.7, ease:'power2.out',
+        scrollTrigger:{trigger:'.scene2', start:'top 72%', once:true}});
+      gsap.from('.scene2-masha', {autoAlpha:0, scale:.9, transformOrigin:'50% 100%', duration:.9, ease:'power2.out',
+        scrollTrigger:{trigger:'.scene2-masha', start:'top 80%', once:true}});
+      gsap.from('.laptop', {autoAlpha:0, scale:.9, transformOrigin:'50% 100%', duration:.9, ease:'power2.out',
+        scrollTrigger:{trigger:'.scene3', start:'top 80%', once:true}});
+    });
   }
 
-  function tick(now){
-    requestAnimationFrame(tick);
-    mx += (tx - mx) * 0.06;
-    my += (ty - my) * 0.06;
-    var t = (now - t0) / 1000;
-    var float = reduced ? 0 : Math.sin(t * 1.05) * 9;
-    el.style.transform =
-      'perspective(900px) rotateY(' + (mx * 16).toFixed(2) + 'deg) rotateX(' +
-      (-my * 9).toFixed(2) + 'deg) translate3d(' + (mx * 26).toFixed(1) + 'px,' +
-      (float + my * 12).toFixed(1) + 'px,0)';
+  /* Лента работ.
+     Компьютер: барабан. Секция в коротком пине (55 % экрана на одну работу), scrub 0,6 как в сценах.
+     Номер передней работы p идёт от 0 до 3; на каждой целой работе барабан плавно притормаживает
+     (smoothstep внутри шага), поэтому доводка-«щелчок» не нужна. Карточка i стоит на угле (i − p) · 34°.
+     Телефон: обычная лента свайпом, боковые карточки чуть повёрнуты к центру.
+     «Уменьшить движение»: обычная лента без 3D везде. */
+  if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined'){
+    var works = document.querySelector('.works'), track = document.querySelector('.works-track');
+    var cards = gsap.utils.toArray('.work'), N = cards.length, STEP = 34, D2R = Math.PI / 180;
+    var mm = gsap.matchMedia();
+    mm.add('(min-width:901px) and (prefers-reduced-motion:no-preference)', function(){
+      works.classList.add('is-drum');
+      var drum = {p:0}, R = 0;
+      var measure = function(){ R = cards[0].offsetWidth * 1.45; };
+      var layout = function(){
+        cards.forEach(function(c, i){
+          var a = (i - drum.p) * STEP, abs = Math.abs(a), r = a * D2R;
+          var x = Math.sin(r) * R, z = (Math.cos(r) - 1) * R;
+          c.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,' + z.toFixed(1) + 'px) rotateY(' + (-a).toFixed(2) + 'deg)';
+          c.style.zIndex = String(200 - Math.round(abs));
+          c.style.opacity = String(Math.max(0, Math.min(1, 1 - (abs - STEP * 1.6) / (STEP * .8))).toFixed(3));
+          c.style.setProperty('--shade', Math.min(abs / (STEP * 2), 1) * .45);
+          c.style.setProperty('--cap', Math.max(0, 1 - abs / (STEP * .7)));
+          c.style.pointerEvents = abs < STEP * .5 ? 'auto' : 'none';
+        });
+      };
+      // внутри каждого шага: медленно у работы, быстрее между работами
+      var stepEase = function(t){
+        var x = t * (N - 1), k = Math.min(Math.floor(x), N - 2), f = x - k;
+        return (k + f * f * (3 - 2 * f)) / (N - 1);
+      };
+      measure(); layout();
+      var tw = gsap.to(drum, {p:N - 1, ease:stepEase, onUpdate:layout,
+        scrollTrigger:{trigger:works, pin:true, scrub:.6, start:'top top',
+          end:function(){ return '+=' + Math.round((N - 1) * window.innerHeight * .55); },
+          invalidateOnRefresh:true, onRefresh:function(){ measure(); layout(); }}});
+      return function(){
+        works.classList.remove('is-drum');
+        cards.forEach(function(c){ ['transform','zIndex','opacity','pointerEvents'].forEach(function(k){ c.style[k] = ''; });
+          c.style.removeProperty('--shade'); c.style.removeProperty('--cap'); });
+      };
+    });
+    mm.add('(max-width:900px) and (prefers-reduced-motion:no-preference)', function(){
+      // телефон: при свайпе карточка, уходящая в сторону, чуть поворачивается к центру и уменьшается
+      var raf = 0;
+      var tilt = function(){
+        raf = 0;
+        var mid = track.getBoundingClientRect().left + track.clientWidth / 2;
+        cards.forEach(function(c){
+          var r = c.getBoundingClientRect(), d = (r.left + r.width / 2 - mid) / r.width;
+          d = Math.max(-1.2, Math.min(1.2, d));
+          c.style.transform = 'perspective(900px) rotateY(' + (-d * 14).toFixed(2) + 'deg) scale(' + (1 - Math.abs(d) * .06).toFixed(3) + ')';
+        });
+      };
+      var onScroll = function(){ if (!raf) raf = requestAnimationFrame(tilt); };
+      track.addEventListener('scroll', onScroll, {passive:true});
+      window.addEventListener('resize', onScroll);
+      tilt();
+      return function(){
+        track.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll);
+        cards.forEach(function(c){ c.style.transform = ''; });
+      };
+    });
+    window.addEventListener('load', function(){ ScrollTrigger.refresh(); });
   }
-  requestAnimationFrame(tick);
-})();
 
-/* =====================  ПЛАВНЫЙ СКРОЛЛ + ПОЯВЛЕНИЕ  ===================== */
-var lenis = null;
-if (typeof Lenis !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-  lenis = new Lenis({duration:1.05, smoothWheel:true, syncTouch:false});
-  function rafLenis(time){ lenis.raf(time); requestAnimationFrame(rafLenis); }
-  requestAnimationFrame(rafLenis);
-}
-
-function scrollToId(id){
-  var el = document.getElementById(id);
-  if (!el) return;
-  if (lenis) lenis.scrollTo(el, {offset:-70});
-  else el.scrollIntoView({behavior:'smooth'});
-}
-document.querySelectorAll('a[href^="#"]').forEach(function(a){
-  a.addEventListener('click', function(e){
-    var id = a.getAttribute('href').slice(1);
-    if (!id) return;
-    e.preventDefault();
-    scrollToId(id);
-    var m = document.getElementById('menu'); if (m) m.classList.remove('open');
+  /* Мультики. Без звука играют, пока серия на экране, уходят с экрана: пауза.
+     Кнопка включает звук у этой серии и выключает у другой. При «уменьшить движение» сами не запускаются:
+     кнопка запускает серию со звуком. Без скриптов у видео обычные кнопки браузера. */
+  var toons = [].slice.call(document.querySelectorAll('.toon'));
+  toons.forEach(function(t){
+    var v = t.querySelector('video'), b = t.querySelector('.toon-sound'), label = b.querySelector('span');
+    v.removeAttribute('controls');
+    b.hidden = false;
+    if (reduced) label.textContent = 'Смотреть со звуком';
+    var setSound = function(on){
+      v.muted = !on;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      label.textContent = on ? 'Выключить звук' : (reduced ? 'Смотреть со звуком' : 'Включить звук');
+    };
+    t._mute = function(){ setSound(false); if (reduced) v.pause(); };
+    var toggle = function(){
+      if (v.muted){
+        toons.forEach(function(o){ if (o !== t && o._mute) o._mute(); });
+        setSound(true);
+        var p = v.play(); if (p && p.catch) p.catch(function(){});
+      } else {
+        setSound(false);
+        if (reduced) v.pause();
+      }
+    };
+    b.addEventListener('click', function(e){ e.stopPropagation(); toggle(); });
+    v.addEventListener('click', toggle);
+    v.style.cursor = 'pointer';
   });
-});
-
-/* камера летит вперёд по мере прокрутки + сцена приглушается */
-(function(){
-  var host = document.getElementById('scene');
-  function onScroll(){
-    var max = Math.max(document.body.scrollHeight - window.innerHeight, 1);
-    var p = Math.min(window.scrollY / max, 1);
-    if (HERO) HERO.setScroll(p * 26);
-    var k = Math.min(window.scrollY / (window.innerHeight * 0.85), 1);
-    host.style.opacity = (1 - k * 0.55).toFixed(3);
+  if (toons.length && 'IntersectionObserver' in window){
+    var toonIO = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        var v = e.target.querySelector('video');
+        if (e.isIntersecting){
+          // при «уменьшить движение» играет только то, что включили кнопкой
+          // autoplay на время видимости: если play() отклонят (вкладка в фоне), браузер запустит ролик сам
+          if (!reduced || !v.muted){ v.preload = 'auto'; v.autoplay = true; var p = v.play(); if (p && p.catch) p.catch(function(){}); }
+        } else { v.autoplay = false; v.pause(); }
+      });
+    }, {threshold:.55});
+    toons.forEach(function(t){ toonIO.observe(t); });
   }
-  window.addEventListener('scroll', onScroll, {passive:true});
-  onScroll();
-})();
 
-/* появление блоков */
-if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined'){
-  gsap.registerPlugin(ScrollTrigger);
-  var mm = gsap.matchMedia();
-  mm.add('(prefers-reduced-motion: no-preference)', function(){
-    gsap.utils.toArray('.fade').forEach(function(el){
-      gsap.fromTo(el, {y:38, opacity:0, scale:0.985},
-        {y:0, opacity:1, scale:1, duration:0.9, ease:'power2.out',
-         scrollTrigger:{trigger:el, start:'top 88%', once:true}});
+  document.querySelectorAll('a[href^="#"]').forEach(function(a){
+    a.addEventListener('click', function(e){
+      var el = document.getElementById(a.getAttribute('href').slice(1));
+      if (!el) return;
+      e.preventDefault();
+      if (lenis) lenis.scrollTo(el); else el.scrollIntoView({behavior: reduced ? 'auto' : 'smooth'});
     });
   });
-  mm.add('(prefers-reduced-motion: reduce)', function(){
-    gsap.set('.fade', {opacity:1, y:0, scale:1});
-  });
-  window.addEventListener('load', function(){ ScrollTrigger.refresh(); });
-  if (lenis) lenis.on('scroll', ScrollTrigger.update);
-} else {
-  document.querySelectorAll('.fade').forEach(function(el){ el.classList.add('in'); });
-}
-
-/* вход в кейс */
-var shot = document.getElementById('shot');
-if (shot){
-  shot.addEventListener('click', function(){
-    document.body.classList.add('zoom');
-    setTimeout(function(){ window.open('cases/budra/index.html','_blank'); document.body.classList.remove('zoom'); }, 680);
-  });
-  if (window.matchMedia('(pointer:fine)').matches){
-    shot.addEventListener('mousemove', function(e){
-      if (document.body.classList.contains('zoom')) return;
-      var r = shot.getBoundingClientRect();
-      var x = (e.clientX - r.left)/r.width - .5, y = (e.clientY - r.top)/r.height - .5;
-      shot.style.transform = 'rotateY(' + (x*8).toFixed(2) + 'deg) rotateX(' + (-y*6).toFixed(2) + 'deg) translateZ(20px)';
-    });
-    shot.addEventListener('mouseleave', function(){ shot.style.transform = ''; });
-  }
-}
+})();
 </script>
 </body>
 </html>
