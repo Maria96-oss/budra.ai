@@ -97,7 +97,7 @@ section{position:relative}
 /* большой кот стоит перед буквами: обёртку двигает прокрутка (сцены), картинку двигает мышь */
 /* кот стоит чуть выше нижнего края: на низком экране лапы и хвост видны целиком */
 #hero-cat{position:absolute;z-index:2;left:50%;bottom:clamp(8px,1.6svh,20px);translate:-50% 0;
-  height:min(82svh,720px);aspect-ratio:382 / 648;pointer-events:none}
+  height:min(82svh,720px);aspect-ratio:514 / 690;pointer-events:none}
 #hero-cat .cat-live{width:100%;height:100%;object-fit:contain;object-position:center bottom;
   transform-origin:50% 100%;-webkit-user-drag:none;user-select:none}
 
@@ -435,7 +435,7 @@ footer{background:var(--ink);color:var(--bg);padding:clamp(40px,5vw,72px) var(--
     <!-- живой кот: видео с прозрачным фоном. Chrome, Firefox: WebM VP9 с альфой; Safari и iPhone: HEVC с альфой (.mov).
          Нужный источник выбирает скрипт, без скрипта и при «уменьшить движение» виден постер (первый кадр того же видео). -->
     <div id="hero-cat" role="img" aria-label="Кот Стю, герой мультиков студии">
-      <video class="cat-live" width="382" height="648" poster="../img/cat-live-poster.webp"
+      <video class="cat-live" width="514" height="690" poster="../img/cat-live-poster.webp"
              muted loop playsinline disablepictureinpicture preload="none" aria-hidden="true">
         <source src="../video/cat-live.mov" type='video/mp4; codecs="hvc1"' data-alpha="hevc">
         <source src="../video/cat-live.webm" type="video/webm" data-alpha="vp9">
@@ -704,31 +704,19 @@ footer{background:var(--ink);color:var(--bg);padding:clamp(40px,5vw,72px) var(--
       .from('.logo', {scale:.6, opacity:0, duration:.6, ease:'back.out(1.8)'}, 0.3);
   }
 
-  /* Параллакс от мыши: буквы, чипсы и кот двигаются с разной амплитудой, кот ещё и поворачивается
-     к курсору. Только мышь (на телефоне и планшете выключено) и только без «уменьшить движение».
-     Двигаем transform, вёрстку не трогаем. Амплитуда: буквы 8px (дальний слой), чипсы 14px, кот 24px. */
+  /* Параллакс от мыши: буквы и чипсы двигаются с разной амплитудой (8px и 14px). Кот за курсором не следит:
+     он живое видео по кругу. Только мышь (на телефоне и планшете выключено) и только без «уменьшить движение». */
   var finePointer = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
   if (typeof gsap !== 'undefined' && !reduced && finePointer){
     var mk = function(sel, amp){
       var el = document.querySelector(sel); if (!el) return null;
       return {amp:amp, x:gsap.quickTo(el, 'x', {duration:.9, ease:'power3'}), y:gsap.quickTo(el, 'y', {duration:.9, ease:'power3'})};
     };
-    var layers = [mk('.giant-mask', 8), mk('.chips', 14), mk('#hero-cat .cat-live', 24)].filter(Boolean);
-    var cat = document.querySelector('#hero-cat .cat-live');
-    if (cat) gsap.set(cat, {transformPerspective:900});
-    var catY = cat && gsap.quickTo(cat, 'rotationY', {duration:.7, ease:'power3'});
-    var catX = cat && gsap.quickTo(cat, 'rotationX', {duration:.7, ease:'power3'});
+    var layers = [mk('.giant-mask', 8), mk('.chips', 14)].filter(Boolean);
     var hero = document.querySelector('.hero');
     var lastX = window.innerWidth / 2, lastY = window.innerHeight / 2;
     var aim = function(nx, ny){
       layers.forEach(function(l){ l.x(-nx * l.amp * 2); l.y(-ny * l.amp * 2); });
-      if (!cat) return;
-      // кот поворачивается к курсору относительно себя, а не центра экрана
-      var r = cat.getBoundingClientRect();
-      var dx = (lastX - (r.left + r.width / 2)) / window.innerWidth;
-      var dy = (lastY - (r.top + r.height / 3)) / window.innerHeight;
-      catY(Math.max(-14, Math.min(14, dx * 28)));
-      catX(Math.max(-7, Math.min(7, -dy * 14)));
     };
     window.addEventListener('mousemove', function(e){
       lastX = e.clientX; lastY = e.clientY;
