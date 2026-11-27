@@ -1,0 +1,242 @@
+/* ISPANA v2 — система Slush (DESIGN-slush.md), цвета свои */
+@font-face{font-family:'Display';font-weight:800;font-display:swap;src:url(../../../fonts/fira-sans-extra-condensed-cyrillic-800-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Display';font-weight:800;font-display:swap;src:url(../../../fonts/fira-sans-extra-condensed-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:'Onest';font-weight:500;font-display:swap;src:url(../../../fonts/onest-cyrillic-500-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Onest';font-weight:500;font-display:swap;src:url(../../../fonts/onest-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:'Onest';font-weight:700;font-display:swap;src:url(../../../fonts/onest-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Onest';font-weight:700;font-display:swap;src:url(../../../fonts/onest-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:'Cormorant Garamond';font-weight:300;font-display:swap;src:url(../../../fonts/cormorant-garamond-latin-300-normal.woff2) format('woff2')}
+
+:root{
+  /* бумага и текст */
+  --paper:#F3F4F5; --paper-2:#E9ECEE; --paper-3:#DDE1E4; --white:#FFFFFF;
+  --ink:#111111;
+  /* лента и наклейки */
+  --turq:#A9D6CF; --turq-2:#93CAC2; --turq-soft:#E3F1EE;
+
+  --font-display:'Display', 'Arial Narrow', sans-serif;
+  --font-ui:'Onest', system-ui, sans-serif;
+  --pad:clamp(16px,3.3vw,48px);
+  --line:1px solid var(--ink);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font:500 15px/1.39 var(--font-ui);letter-spacing:-.01em;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none}
+i{font-style:normal}
+
+/* дисплейный шрифт: огромный, сжатый, line-height 0.78 */
+.display{font-family:var(--font-display);font-weight:800;line-height:.78;text-transform:uppercase;letter-spacing:0}
+.display--md{font-size:clamp(52px,14vw,200px)}
+
+/* бегущая строка (демо-пометка) */
+.marquee{background:var(--ink);color:var(--white);overflow:hidden;white-space:nowrap;font:700 12px/1 var(--font-ui);letter-spacing:.032em;text-transform:uppercase;height:30px;display:flex;align-items:center}
+.marquee__track{display:inline-flex;gap:40px;padding-left:40px;animation:marq 28s linear infinite}
+.marquee__track span::after{content:"✦";margin-left:40px;opacity:.6}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* пилюли */
+.pill{display:inline-flex;align-items:center;gap:10px;border:var(--line);border-radius:1600px;background:var(--white);font:700 13px/1 var(--font-ui);letter-spacing:.032em;text-transform:uppercase;padding:12px 16px;transition:background .2s ease, transform .2s ease}
+.pill i{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid currentColor;font-size:16px;line-height:1}
+.pill:hover{background:var(--turq-soft)}
+.pill:active{transform:scale(.97)}
+.pill--fill{background:var(--turq);color:var(--ink)}
+.pill--fill:hover{background:var(--turq-2)}
+.pill--ghost{background:transparent}
+.pill--lg{font-size:14px;padding:16px 22px}
+
+/* наклейки */
+.sticker{display:inline-block;border:var(--line);border-radius:20px;padding:10px 16px;font:700 14px/1 var(--font-ui);letter-spacing:.032em;text-transform:uppercase;transform:rotate(-6deg);white-space:nowrap}
+.sticker{background:var(--turq)}
+
+/* шапка */
+.nav{position:absolute;top:30px;left:0;right:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px var(--pad)}
+.nav__logo{font-size:20px;border:var(--line);border-radius:1600px;background:var(--white);padding:9px 12px 9px 18px}
+.nav__pills{display:flex;gap:4px}
+
+/* 1. hero */
+.hero{position:relative;height:calc(100svh - 30px);min-height:620px;overflow:hidden;background:var(--paper-2)}
+.hero__video{position:absolute;inset:0}
+.hero__video video{width:100%;height:100%;object-fit:cover}
+.hero__placeholder{position:absolute;inset:0;display:grid;place-items:center;background:var(--paper-2)}
+.hero__placeholder span{border:1px dashed rgba(17,17,17,.35);border-radius:1600px;padding:8px 16px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.6}
+.hero__placeholder--alt{background:var(--paper-3)}
+.hero__text{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:0 var(--pad) 28px}
+.hero__title{font-size:clamp(52px,15.2vw,280px)}
+.mask{display:block;overflow:hidden;padding-top:.04em}
+.line{display:block}
+.hero__foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-top:20px}
+.tagline{font-size:clamp(18px,1.7vw,24px);line-height:1.2}
+.hero__s1{position:absolute;z-index:3;right:8%;top:24%;transform:rotate(8deg)}
+.hero__s2{position:absolute;z-index:3;right:22%;top:38%;transform:rotate(-10deg)}
+
+/* 2. видео 2 при прокрутке */
+.reel{height:200vh;background:var(--paper)}
+.reel__pin{position:sticky;top:0;height:100vh;height:100svh;display:grid;place-items:center;overflow:hidden}
+.reel__frame{position:relative;width:44vw;height:56vh;border:var(--line);border-radius:40px;overflow:hidden;will-change:width,height,border-radius}
+.reel__frame video{width:100%;height:100%;object-fit:cover}
+.reel__word{position:absolute;left:var(--pad);bottom:6vh;z-index:2;font-size:clamp(60px,9vw,160px);pointer-events:none}
+
+/* 3. журнальная сетка */
+.grid-sec{padding:clamp(64px,8vw,128px) var(--pad) 0}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;padding-bottom:24px}
+.mag{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);border-top:var(--line);border-left:var(--line)}
+.mag__cell{position:relative;border-right:var(--line);border-bottom:var(--line);padding:24px 24px 72px;min-height:300px;transition:background .25s ease}
+.mag__cell--wide{grid-column:span 2}
+.mag__num{display:block;font:800 clamp(64px,7vw,120px)/.78 var(--font-display);margin-bottom:28px}
+.mag__cell h3{font:700 clamp(24px,2.1vw,30px)/1.1 var(--font-ui);letter-spacing:-.01em;margin-bottom:8px}
+.mag__cell p{max-width:34ch;opacity:.8}
+.plus{position:absolute;right:20px;bottom:20px;display:grid;place-items:center;width:44px;height:44px;border:var(--line);border-radius:50%;background:var(--white);font:700 22px/1 var(--font-ui);transition:transform .25s ease, background .25s ease}
+@media (hover:hover){
+  
+  
+  
+  
+  
+  .mag__cell:hover{background:var(--turq-soft)}
+  .mag__cell:hover .plus{transform:rotate(90deg);background:var(--turq)}
+}
+
+/* 4. цифры с лентой */
+.numbers{position:relative;overflow:hidden;background:var(--paper-2);padding:clamp(80px,10vw,160px) var(--pad);margin-top:clamp(64px,8vw,128px);text-align:center}
+.ribbon{position:absolute;left:0;top:50%;width:100%;height:clamp(300px,36vw,520px);transform:translateY(-50%);z-index:0;overflow:visible}
+.numbers__list{position:relative;z-index:1;list-style:none;display:flex;justify-content:center;flex-wrap:wrap;gap:clamp(24px,6vw,96px)}
+.numbers__list li{position:relative;display:flex;flex-direction:column;align-items:center}
+.numbers__list b{font-size:clamp(120px,17vw,281px)}
+.numbers__list .sticker{margin-top:-14px}
+.numbers__list li:nth-child(2) .sticker{transform:rotate(5deg)}
+.numbers__link{position:relative;z-index:1;margin-top:40px}
+
+/* 5. запись */
+.contact{padding:clamp(64px,8vw,128px) var(--pad)}
+.contact__title{font-size:clamp(110px,22vw,400px);margin-bottom:24px}
+.contact__grid{display:grid;grid-template-columns:repeat(3,1fr);border-top:var(--line);border-left:var(--line)}
+.contact__cell{border-right:var(--line);border-bottom:var(--line);padding:24px;display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.contact__cell .mag__num{font-size:clamp(44px,4.4vw,70px);margin-bottom:4px}
+.contact__cell p{font-size:18px;margin-bottom:auto;padding-bottom:12px}
+
+/* подвал */
+.footer{background:var(--paper);color:var(--ink);border-top:var(--line);padding:48px var(--pad) 40px;text-align:center}
+.footer__logo{font-size:clamp(44px,9vw,140px);margin-bottom:24px;color:var(--ink);padding-left:.3em}
+.footer__small{opacity:.6;font-size:12px;margin-top:6px}
+
+/* липкая кнопка (телефон) */
+.sticky-cta{display:none}
+
+@media (max-width:767px){
+  .nav__pills{display:none}
+  .nav__cta{display:none}
+  .hero{min-height:560px}
+  .hero__foot .pill{display:none}
+  .hero__text{padding-bottom:96px}
+  .hero__s1{right:6%;top:20%}
+  .hero__s2{right:auto;left:8%;top:30%}
+  .reel{height:170vh}
+  .reel__frame{width:78vw;height:52vh;border-radius:30px}
+  .mag{grid-template-columns:1fr}
+  .mag__cell--wide{grid-column:auto}
+  .mag__cell{min-height:0}
+  .contact__grid{grid-template-columns:1fr}
+  .numbers__list{flex-direction:column;align-items:center;gap:18px}
+  .numbers__list b{font-size:112px}
+  .ribbon{height:120%}
+  .footer{padding-bottom:110px}
+  .sticky-cta{display:flex;align-items:center;justify-content:center;gap:10px;position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;height:56px;border-radius:1600px;border:var(--line);background:var(--turq);color:var(--ink);font:700 15px/1 var(--font-ui);letter-spacing:.032em;text-transform:uppercase}
+  .sticky-cta i{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid currentColor}
+}
+
+/* логотип: Cormorant Garamond Light, заглавные, разрядка 0.3em */
+.wordmark{font-family:'Cormorant Garamond',serif;font-weight:300;text-transform:uppercase;letter-spacing:.3em;line-height:1}
+
+/* hero по OYLA: узкий высокий заголовок слева снизу + маленькая пилюля */
+.hero__text{right:auto;max-width:min(50vw,700px);padding-bottom:40px}
+.hero__brand{font-size:clamp(22px,2vw,30px);margin-bottom:14px}
+.hero__title{font-size:clamp(52px,7.2vw,130px)}
+.hero__sub{margin:18px 0 14px;font-size:15px;max-width:32ch}
+.hero__cta{padding:9px 12px 9px 16px;font-size:12px}
+
+/* работы */
+.works{padding:clamp(64px,8vw,128px) var(--pad) 0}
+.works__grid{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.works__grid figure{position:relative}
+.works__grid .ph,.works__grid img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border:var(--line);border-radius:20px;background:var(--paper-2)}
+.works__grid .ph{display:grid;place-items:center}
+.works__grid .ph span{font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.45}
+.works__grid figcaption{position:absolute;left:14px;bottom:14px;border:var(--line);border-radius:1600px;background:var(--white);padding:7px 12px;font:700 12px/1 var(--font-ui);letter-spacing:.032em;text-transform:uppercase}
+
+/* журнальная сетка OYLA: текст слева, крупные цифры справа */
+.facts{display:grid;grid-template-columns:1fr 1.5fr;margin:clamp(64px,8vw,128px) var(--pad) 0;border-top:var(--line)}
+.facts__text{padding:28px 32px 32px 0;display:flex;flex-direction:column;align-items:flex-start;gap:14px;border-right:var(--line)}
+.facts__kicker{font:700 12px/1 var(--font-ui);letter-spacing:.032em;text-transform:uppercase}
+.facts__lead{font-size:clamp(20px,1.7vw,24px);line-height:1.25}
+.facts__text p:not(.facts__lead):not(.facts__kicker){opacity:.75;max-width:40ch}
+.facts__cells{list-style:none;display:grid;grid-template-columns:1fr 1fr}
+.facts__cells li{border-bottom:var(--line);padding:24px 28px 28px;display:flex;flex-direction:column;gap:12px;min-height:240px;justify-content:space-between}
+.facts__cells li:nth-child(odd){border-right:var(--line)}
+.facts__cells b{font-size:clamp(96px,11vw,200px)}
+.facts__cells span{font:700 13px/1 var(--font-ui);letter-spacing:.032em;text-transform:uppercase}
+
+/* лента с дисплейным текстом */
+.band{position:relative;overflow:hidden;background:var(--paper-2);margin-top:clamp(64px,8vw,128px);padding:clamp(90px,11vw,180px) var(--pad);text-align:center}
+.band__text{position:relative;z-index:1;font-size:clamp(70px,12vw,220px)}
+.band__s1{position:absolute;z-index:2;left:14%;top:18%}
+.band__s2{position:absolute;z-index:2;right:12%;bottom:18%;transform:rotate(7deg)}
+.band .ribbon{z-index:0}
+
+@media (max-width:767px){
+  .hero__text{max-width:none;right:0;padding-bottom:96px}
+  .hero__cta{display:none}
+  .hero__title{font-size:clamp(52px,15.2vw,120px)}
+  .works__grid{grid-template-columns:1fr 1fr;gap:10px}
+  .facts{grid-template-columns:1fr}
+  .facts__text{border-right:0;border-bottom:var(--line);padding-right:0}
+  .facts__cells li{min-height:160px;padding:18px 16px}
+  .facts__cells b{font-size:84px}
+  .band__s1{left:6%;top:10%}
+  .band__s2{right:6%;bottom:10%}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .marquee__track{animation:none}
+  *{transition:none!important}
+}
+
+.numbers__list li:first-child .sticker{margin-left:42%}
+
+/* акцентные слова бирюзой — только в крупных заголовках */
+.accent{color:var(--turq)}
+
+/* фон: жемчуг с еле заметным вертикальным градиентом + зерно ~3% */
+body{background:linear-gradient(180deg,#F6F7F8 0%,#F3F4F5 40%,#EEF0F2 100%) fixed}
+body::after{content:"";position:fixed;inset:0;z-index:100;pointer-events:none;opacity:.03;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:160px}
+.reel,.hero{background:transparent}
+
+/* лента: картинка жидкого хрома за текстом */
+.ribbon-img{position:absolute;left:50%;top:50%;width:min(1100px,92vw);height:auto;transform:translate(-50%,-50%) rotate(-4deg);z-index:0;pointer-events:none}
+@media (max-width:767px){.ribbon-img{width:150vw}}
+
+/* кадр hero (до видео) */
+.hero__img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 40%}
+@media (max-width:767px){
+  .hero__img{object-position:50% 20%}
+  .hero__video::after{content:"";position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(180deg,rgba(243,244,245,0),rgba(243,244,245,.94) 55%)}
+}
+@media (min-width:768px){
+  .hero__video{background:#F3F4F5}
+  .hero__img{left:12%;width:100%;object-position:100% 40%;mix-blend-mode:multiply}
+  .hero__s1{right:auto;left:30%;top:24%}
+  .hero__s2{right:auto;left:40%;top:36%}
+}
+
+/* «КРАСОТА» на тон темнее */
+.accent--deep{color:#7FBDB4}
+
+/* «Детали решают»: фото бровей */
+.reel__img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;transform-origin:50% 45%;will-change:transform}
+@media (max-width:767px){video.hero__img{object-position:58% 30%}}
+.works__grid img{height:auto}
+
+/* атмосферные полосы между блоками: полупрозрачно, растворяются в фоне */
+.mood{position:relative;height:clamp(220px,36vw,480px);overflow:hidden;margin-top:clamp(64px,8vw,128px);background:#F3F4F5}
+.mood img{position:absolute;left:0;top:-10%;width:100%;height:120%;object-fit:cover;opacity:.5;mix-blend-mode:multiply;filter:saturate(.8)}
+.mood::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#F3F4F5 0%,rgba(243,244,245,0) 28%,rgba(243,244,245,0) 72%,#EFF1F2 100%)}
