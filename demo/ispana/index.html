@@ -7,7 +7,7 @@
 <title>ISPANA · салон красоты в Видном (демо)</title>
 <meta name="description" content="Демо-версия сайта салона ISPANA от студии budra.ai.">
 <meta name="theme-color" content="#F3F4F5">
-<link rel="stylesheet" href="css/style.css?v=70">
+<link rel="stylesheet" href="css/style.css?v=83">
 </head>
 <body>
 
@@ -52,7 +52,10 @@
   <section class="reel">
     <div class="reel__pin">
       <div class="reel__frame" data-video="brows">
-        <img class="reel__img" src="img/works-2.webp" alt="Брови после коррекции и ламинирования, крупный план" width="1080" height="1350" loading="lazy">
+        <picture>
+          <source media="(min-width:768px)" srcset="img/reel-brows-wide.webp" width="1920" height="1080">
+          <img class="reel__img" src="img/works-2.webp" alt="Брови после коррекции и ламинирования, крупный план" width="1080" height="1350" loading="lazy">
+        </picture>
       </div>
       <p class="display reel__word">Детали<br><span class="accent">решают</span></p>
     </div>
@@ -152,6 +155,6 @@
 
 <script src="../../vendor/gsap.min.js"></script>
 <script src="../../vendor/ScrollTrigger.min.js"></script>
-<script src="js/main.js?v=70"></script>
+<script src="js/main.js?v=83"></script>
 </body>
 </html>

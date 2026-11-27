@@ -49,16 +49,17 @@
     });
   }
 
-  // видео 2: рамка раскрывается во весь экран при прокрутке
-  gsap.to('.reel__frame', {
-    width: '100vw', height: '100vh', borderRadius: 0, ease: 'none',
-    scrollTrigger: { trigger: '.reel', start: 'top top', end: 'bottom bottom', scrub: true }
-  });
-  // фото бровей: приближение при прокрутке
-  gsap.fromTo('.reel__img', { scale: 1 }, {
-    scale: 1.3, ease: 'none',
-    scrollTrigger: { trigger: '.reel', start: 'top top', end: 'bottom bottom', scrub: true }
-  });
+  // «Детали решают»: окно раскрывается на весь экран (clip-path — без пересчёта раскладки),
+  // фото бровей мягко приближается к брови. scrub с небольшим сглаживанием — без рывков.
+  var frame = document.querySelector('.reel__frame');
+  if (frame) {
+    var reelTl = gsap.timeline({
+      scrollTrigger: { trigger: '.reel', start: 'top top', end: 'bottom bottom', scrub: 0.6 }
+    });
+    reelTl.fromTo(frame, { clipPath: getComputedStyle(frame).getPropertyValue('--inset').trim() },
+                         { clipPath: 'inset(0vh 0vw 0vh 0vw round 0px)', ease: 'none' }, 0)
+          .fromTo('.reel__img', { scale: 1 }, { scale: 1.15, ease: 'none' }, 0);
+  }
   // атмосферные полосы: лёгкий параллакс
   gsap.utils.toArray('.mood img').forEach(function (img) {
     gsap.fromTo(img, { yPercent: -6 }, { yPercent: 6, ease: 'none',

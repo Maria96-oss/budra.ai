@@ -73,7 +73,7 @@ i{font-style:normal}
 /* 2. видео 2 при прокрутке */
 .reel{height:200vh;background:var(--paper)}
 .reel__pin{position:sticky;top:0;height:100vh;height:100svh;display:grid;place-items:center;overflow:hidden}
-.reel__frame{position:relative;width:44vw;height:56vh;border:var(--line);border-radius:40px;overflow:hidden;will-change:width,height,border-radius}
+.reel__frame{position:absolute;inset:0;overflow:hidden;--inset:inset(22vh 28vw 22vh 28vw round 40px);clip-path:var(--inset);will-change:clip-path}
 .reel__frame video{width:100%;height:100%;object-fit:cover}
 .reel__word{position:absolute;left:var(--pad);bottom:6vh;z-index:2;font-size:clamp(60px,9vw,160px);pointer-events:none}
 
@@ -132,7 +132,8 @@ i{font-style:normal}
   .hero__s1{right:6%;top:20%}
   .hero__s2{right:auto;left:8%;top:30%}
   .reel{height:170vh}
-  .reel__frame{width:78vw;height:52vh;border-radius:30px}
+  .reel__frame{--inset:inset(14vh 11vw 34vh 11vw round 30px)}
+  .reel__word{bottom:96px}
   .mag{grid-template-columns:1fr}
   .mag__cell--wide{grid-column:auto}
   .mag__cell{min-height:0}
@@ -232,7 +233,7 @@ body::after{content:"";position:fixed;inset:0;z-index:100;pointer-events:none;op
 .accent--deep{color:#7FBDB4}
 
 /* «Детали решают»: фото бровей */
-.reel__img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;transform-origin:50% 45%;will-change:transform}
+.reel__img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 24%;transform-origin:50% 32%;will-change:transform}
 @media (max-width:767px){video.hero__img{object-position:58% 30%}}
 .works__grid img{height:auto}
 
@@ -240,3 +241,4 @@ body::after{content:"";position:fixed;inset:0;z-index:100;pointer-events:none;op
 .mood{position:relative;height:clamp(220px,36vw,480px);overflow:hidden;margin-top:clamp(64px,8vw,128px);background:#F3F4F5}
 .mood img{position:absolute;left:0;top:-10%;width:100%;height:120%;object-fit:cover;opacity:.5;mix-blend-mode:multiply;filter:saturate(.8)}
 .mood::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#F3F4F5 0%,rgba(243,244,245,0) 28%,rgba(243,244,245,0) 72%,#EFF1F2 100%)}
+@media (min-width:768px){.reel__img{object-position:50% 42%;transform-origin:50% 42%}}
